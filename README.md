@@ -265,6 +265,7 @@ The card handles incomplete data defensively:
 - `unknown`, `unavailable`, empty states, and invalid numbers are not interpreted as `0`.
 - Unassigned or currently unavailable measurements are not displayed.
 - Units are taken from `unit_of_measurement`.
+- Measurements use the display precision and number format configured in Home Assistant. Without a configured precision, values are limited to two decimal places.
 - Numbers using a German decimal comma are accepted.
 - Missing optional status entities do not create invented states.
 

@@ -541,6 +541,24 @@ describe("custom card rendering and interaction", () => {
     expect(card.shadowRoot?.querySelector(".metrics-grid")).toBeNull();
   });
 
+  it("shows the rounded system pressure in the diagram and the measurement panel", async () => {
+    const card = await mountCard(
+      { type: WOLF_CARD_TYPE, entities: { system_pressure: "sensor.demo_system_pressure" } },
+      hass({
+        "sensor.demo_system_pressure": {
+          state: "0.191549986600876",
+          attributes: { unit_of_measurement: "bar" },
+        },
+      }),
+    );
+
+    expect(
+      card.shadowRoot?.querySelector('[data-value-key="systemPressure"] .sensor-value')
+        ?.textContent,
+    ).toBe("0.19 bar");
+    expect(card.shadowRoot?.querySelector(".metric-value")?.textContent).toBe("0.19 bar");
+  });
+
   it("highlights configurable system-pressure warning and critical ranges", async () => {
     const config: WolfHeatPumpFlowCardConfig = {
       type: WOLF_CARD_TYPE,

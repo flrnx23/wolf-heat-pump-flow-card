@@ -147,6 +147,10 @@ export interface HassEntity {
 /** The resolver deliberately depends only on this small, DOM-free HA surface. */
 export interface HomeAssistantLike {
   states: Record<string, HassEntity | undefined>;
+  /** Entity-registry display data; carries the precision chosen in Home Assistant. */
+  entities?: Record<string, { display_precision?: number | null } | undefined>;
+  /** Localized state including unit; unavailable in older Home Assistant versions. */
+  formatEntityState?: (entity: HassEntity, state?: string) => string;
 }
 
 export type SystemMode = "fault" | "defrost" | "heating" | "dhw" | "cooling" | "idle";

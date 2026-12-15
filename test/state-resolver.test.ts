@@ -89,6 +89,47 @@ describe("numeric values", () => {
     expect(readNumericEntityValue(instance, "sensor.demo_unavailable_temperature")).toBeUndefined();
     expect(readNumericEntityValue(instance, undefined)).toBeUndefined();
   });
+
+  it("uses Home Assistant's formatter and keeps the unrounded numeric value", () => {
+    const id = "sensor.demo_system_pressure";
+    const calls: Array<string | undefined> = [];
+    const instance: HomeAssistantLike = {
+      states: { [id]: entity("0.191549986600876", "bar") },
+      entities: { [id]: { display_precision: 3 } },
+      formatEntityState: (_entity, state) => {
+        calls.push(state);
+        return "0,192 bar";
+      },
+    };
+    expect(readNumericEntityValue(instance, id)).toMatchObject({
+      value: 0.191549986600876,
+      rawState: "0.191549986600876",
+      display: "0,192 bar",
+    });
+    expect(calls).toEqual(["0.191549986600876"]);
+  });
+
+  it("limits decimals before formatting when no display precision is configured", () => {
+    const id = "sensor.demo_cop";
+    const instance: HomeAssistantLike = {
+      states: { [id]: entity("4.123456789") },
+      entities: { [id]: {} },
+      formatEntityState: (stateObj, state) => (state ?? stateObj.state).replace(".", ","),
+    };
+    expect(readNumericEntityValue(instance, id)?.display).toBe("4,12");
+  });
+
+  it.each([
+    ["0.191549986600876", "0.19 bar"],
+    ["-0.001", "0 bar"],
+    ["1,23456", "1.23 bar"],
+    ["51.0", "51.0 bar"],
+    ["1,25", "1,25 bar"],
+    ["2", "2 bar"],
+  ])("formats %s without Home Assistant's formatter", (state, expected) => {
+    const instance = hass({ "sensor.demo": entity(state, "bar") });
+    expect(readNumericEntityValue(instance, "sensor.demo")?.display).toBe(expected);
+  });
 });
 
 describe("system-pressure thresholds", () => {

@@ -101,6 +101,31 @@ export function parseNumericState(value: unknown): number | undefined {
   return Number.isFinite(numeric) ? numeric : undefined;
 }
 
+/** Limits noisy raw values to two decimals without touching shorter ones ("51.0"). */
+function limitDecimals(rawState: string, value: number): string {
+  return /^[+-]?\d+(?:[.,]\d{1,2})?$/.test(rawState) ? rawState : String(Number(value.toFixed(2)));
+}
+
+/**
+ * Entity states hold the unrounded value. Home Assistant applies the configured
+ * display precision, number format and unit only when formatting for display.
+ */
+function formatNumericDisplay(
+  hass: HomeAssistantLike,
+  entityId: string,
+  entity: HassEntity,
+  value: number,
+  unit: string | undefined,
+): string {
+  const rawState = entity.state.trim();
+  const limitedState = limitDecimals(rawState, value);
+  if (typeof hass.formatEntityState === "function") {
+    const hasPrecision = typeof hass.entities?.[entityId]?.display_precision === "number";
+    return hass.formatEntityState(entity, hasPrecision ? rawState : limitedState);
+  }
+  return unit ? `${limitedState} ${unit}` : limitedState;
+}
+
 export function readNumericEntityValue(
   hass: HomeAssistantLike,
   entityId: string | undefined,
@@ -118,7 +143,7 @@ export function readNumericEntityValue(
     value,
     rawState,
     ...(unit ? { unit } : {}),
-    display: unit ? `${rawState} ${unit}` : rawState,
+    display: formatNumericDisplay(hass, entityId, entity, value, unit),
   };
 }
 

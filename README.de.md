@@ -265,6 +265,7 @@ Die Auswertung ist defensiv:
 - `unknown`, `unavailable`, leere Zustände und ungültige Zahlen werden nicht als `0` interpretiert.
 - Nicht zugeordnete oder aktuell nicht verfügbare Messwerte werden nicht eingeblendet.
 - Einheiten werden aus `unit_of_measurement` übernommen.
+- Messwerte verwenden die in Home Assistant eingestellte Anzeigegenauigkeit und das dortige Zahlenformat. Ohne eingestellte Genauigkeit werden sie auf zwei Nachkommastellen begrenzt.
 - Zahlen mit deutschem Dezimalkomma werden akzeptiert.
 - Fehlende optionale Statusentitäten erzeugen keine erfundenen Zustände.
 

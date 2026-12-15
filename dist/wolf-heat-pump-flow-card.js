@@ -2084,6 +2084,17 @@ function Yt(e) {
 	return Number.isFinite(r) ? r : void 0;
 }
 function Xt(e, t) {
+	return /^[+-]?\d+(?:[.,]\d{1,2})?$/.test(e) ? e : String(Number(t.toFixed(2)));
+}
+function Zt(e, t, n, r, i) {
+	let a = n.state.trim(), o = Xt(a, r);
+	if (typeof e.formatEntityState == "function") {
+		let r = typeof e.entities?.[t]?.display_precision == "number";
+		return e.formatEntityState(n, r ? a : o);
+	}
+	return i ? `${o} ${i}` : o;
+}
+function Qt(e, t) {
 	let n = qt(e, t);
 	if (!n || !t) return;
 	let r = Yt(n.state);
@@ -2094,7 +2105,7 @@ function Xt(e, t) {
 		value: r,
 		rawState: i,
 		...o ? { unit: o } : {},
-		display: o ? `${i} ${o}` : i
+		display: Zt(e, t, n, r, o)
 	};
 }
 function J(e, t) {
@@ -2107,11 +2118,11 @@ function Y(e, t = L) {
 		if (J(e, t.inactive)) return !1;
 	}
 }
-function Zt(e, t = L) {
+function $t(e, t = L) {
 	let n = Yt(e);
 	return n === void 0 ? Y(e, t) : n !== 0;
 }
-function Qt(e, t = L) {
+function en(e, t = L) {
 	return !J(e, [
 		"vorspülen",
 		"vorspuelen",
@@ -2119,7 +2130,7 @@ function Qt(e, t = L) {
 		"preflush"
 	]) && Y(e, t);
 }
-function $t(e, t) {
+function tn(e, t) {
 	return [
 		"fault",
 		"defrost",
@@ -2129,23 +2140,23 @@ function $t(e, t) {
 		"idle"
 	].find((n) => J(e, t[n]));
 }
-function en(e, t) {
+function nn(e, t) {
 	return J(e, t.dhw) ? "dhw" : J(e, t.heating) ? "heating" : "unknown";
 }
-function tn(e, t) {
+function rn(e, t) {
 	return J(e, t.cooling) ? "cooling" : J(e, t.heating) ? "heating" : "unknown";
 }
-function nn(e, t) {
-	let n = $t(e.operationMode, t.operationMode);
-	if (Zt(e.fault, t.binary) === !0 || n === "fault") return "fault";
+function an(e, t) {
+	let n = tn(e.operationMode, t.operationMode);
+	if ($t(e.fault, t.binary) === !0 || n === "fault") return "fault";
 	if (Y(e.defrostActive, t.binary) === !0 || n === "defrost") return "defrost";
 	if (n !== void 0) return n;
 	if (Y(e.dhwActive, t.binary) === !0) return "dhw";
 	if (Y(e.coolingActive, t.binary) === !0) return "cooling";
 	if (Y(e.heatingActive, t.binary) === !0) return "heating";
-	let r = en(e.threeWayValve, t.threeWayValve);
+	let r = nn(e.threeWayValve, t.threeWayValve);
 	if (r === "dhw") return "dhw";
-	let i = tn(e.heatingCoolingValve, t.heatingCoolingValve);
+	let i = rn(e.heatingCoolingValve, t.heatingCoolingValve);
 	return i === "cooling" ? "cooling" : r === "heating" || i === "heating" ? "heating" : "idle";
 }
 function X(e, t, n, r) {
@@ -2156,7 +2167,7 @@ function X(e, t, n, r) {
 		...r === void 0 ? {} : { temperature: r }
 	};
 }
-function rn(e) {
+function on(e) {
 	let t = typeof e.flowRateThreshold == "number" && Number.isFinite(e.flowRateThreshold) && e.flowRateThreshold >= 0 ? e.flowRateThreshold : .1, n = typeof e.flowRate == "number" && Number.isFinite(e.flowRate) && Math.abs(e.flowRate) > t, r = n && e.flowRate < 0, i = [
 		"heating",
 		"dhw",
@@ -2182,8 +2193,8 @@ function rn(e) {
 function Z(e, t, n) {
 	return Jt(e, t[n]);
 }
-function an(e, t) {
-	let n = B(t), { entities: r, mappings: i } = n, a = Z(e, r, "operation_mode"), o = Z(e, r, "fault"), s = Z(e, r, "defrost_active"), c = Z(e, r, "three_way_valve"), l = Z(e, r, "heating_cooling_valve"), u = en(c, i.threeWayValve), d = tn(l, i.heatingCoolingValve), f = $t(a, i.operationMode), p = Zt(o, i.binary), m = Y(s, i.binary), h = nn({
+function sn(e, t) {
+	let n = B(t), { entities: r, mappings: i } = n, a = Z(e, r, "operation_mode"), o = Z(e, r, "fault"), s = Z(e, r, "defrost_active"), c = Z(e, r, "three_way_valve"), l = Z(e, r, "heating_cooling_valve"), u = nn(c, i.threeWayValve), d = rn(l, i.heatingCoolingValve), f = tn(a, i.operationMode), p = $t(o, i.binary), m = Y(s, i.binary), h = an({
 		operationMode: a,
 		fault: o,
 		defrostActive: s,
@@ -2194,10 +2205,10 @@ function an(e, t) {
 		heatingCoolingValve: l
 	}, i), g = {};
 	for (let [t, n] of Object.entries(Wt)) {
-		let i = Xt(e, r[n]);
+		let i = Qt(e, r[n]);
 		i !== void 0 && (g[t] = i);
 	}
-	let ee = Qt(Z(e, r, "compressor"), i.binary), _ = g.fanSpeed?.value, v = Y(Z(e, r, "fan"), i.binary) ?? (_ === void 0 ? void 0 : _ > 0), y = Y(Z(e, r, "auxiliary_heater"), i.binary), b = Y(Z(e, r, "heating_circuit_pump"), i.binary), te = Y(Z(e, r, "primary_pump"), i.binary), x = rn({
+	let ee = en(Z(e, r, "compressor"), i.binary), _ = g.fanSpeed?.value, v = Y(Z(e, r, "fan"), i.binary) ?? (_ === void 0 ? void 0 : _ > 0), y = Y(Z(e, r, "auxiliary_heater"), i.binary), b = Y(Z(e, r, "heating_circuit_pump"), i.binary), te = Y(Z(e, r, "primary_pump"), i.binary), x = on({
 		mode: h,
 		valvePosition: u,
 		heatingCoolingValvePosition: d,
@@ -2233,7 +2244,7 @@ function an(e, t) {
 }
 //#endregion
 //#region src/styles.ts
-var on = o`
+var cn = o`
   :host {
     --wolf-supply-color: var(--error-color, #ef4050);
     --wolf-supply-highlight: #ff8a94;
@@ -3332,11 +3343,11 @@ function Q(e, t, n, r) {
 }
 //#endregion
 //#region src/wolf-heat-pump-flow-card.ts
-var sn = /* @__PURE__ */ new Set([
+var ln = /* @__PURE__ */ new Set([
 	"WOLF Wärmepumpe",
 	I("card.title", "de"),
 	I("card.title", "en")
-]), cn = {
+]), un = {
 	outdoorTemperature: "outdoor_temperature",
 	heatPumpSupplyTemperature: "heat_pump_supply_temperature",
 	heatPumpReturnTemperature: "heat_pump_return_temperature",
@@ -3361,7 +3372,7 @@ var sn = /* @__PURE__ */ new Set([
 	primaryPump: "primary_pump",
 	heatingCircuitPump: "heating_circuit_pump",
 	diverterValve: "three_way_valve"
-}, ln = [
+}, dn = [
 	{
 		valueKey: "electricalPower",
 		entityKey: "electrical_power",
@@ -3420,7 +3431,7 @@ var sn = /* @__PURE__ */ new Set([
 			t && t !== this.contextUnsubscribe && (this.contextUnsubscribe?.(), this.contextUnsubscribe = t), this.contextStates = e;
 		}, this.moreInfoForKey = (e) => {
 			if (!this.config) return;
-			let t = cn[e];
+			let t = un[e];
 			if (!t) return;
 			let n = B(this.config).entities[t];
 			n && this.dispatchEvent(new CustomEvent("hass-more-info", {
@@ -3430,12 +3441,12 @@ var sn = /* @__PURE__ */ new Set([
 			}));
 		}, this.isEntityClickable = (e) => {
 			if (!this.config) return !1;
-			let t = cn[e];
+			let t = un[e];
 			return t !== void 0 && !!B(this.config).entities[t];
 		};
 	}
 	static {
-		this.styles = on;
+		this.styles = cn;
 	}
 	static getConfigForm() {
 		return st();
@@ -3493,7 +3504,7 @@ var sn = /* @__PURE__ */ new Set([
 		return e === "de" || e === "en" ? e : Be(this.hass?.locale?.language ?? this.hass?.language ?? (typeof navigator > "u" ? "de" : navigator.language));
 	}
 	localizedTitle(e) {
-		return e && sn.has(e) ? I("card.title", this.language) : e;
+		return e && ln.has(e) ? I("card.title", this.language) : e;
 	}
 	modeLabel(e) {
 		return I(`mode.${e.mode}`, this.language);
@@ -3523,7 +3534,7 @@ var sn = /* @__PURE__ */ new Set([
             class=${`metric${i ? ` metric--${i}` : ""}`}
             type="button"
             title=${r ?? `${e}: ${t}`}
-            @click=${() => this.moreInfoForKey(Object.entries(cn).find(([, e]) => e === n)?.[0] ?? "")}
+            @click=${() => this.moreInfoForKey(Object.entries(un).find(([, e]) => e === n)?.[0] ?? "")}
           >
             ${o}
           </button>
@@ -3538,7 +3549,7 @@ var sn = /* @__PURE__ */ new Set([
 		if (!this.config) return M;
 		let t = B(this.config), n = [];
 		t.entities.operation_mode && e.rawMode && n.push(this.renderMetric(I("metric.operation_mode", this.language), this.modeLabel(e), "operation_mode", e.rawMode));
-		for (let r of ln) {
+		for (let r of dn) {
 			if (!t.entities[r.entityKey]) continue;
 			let i = e.values[r.valueKey];
 			if (!i) continue;
@@ -3553,7 +3564,7 @@ var sn = /* @__PURE__ */ new Set([
 		if (!this.config || !e) return k`<ha-card
         ><div class="configuration-hint">WOLF Heat Pump Flow Card</div></ha-card
       >`;
-		let t = B(this.config), n = this.localizedTitle(t.title), r = an(e, this.config), i = !t.animations || this.outsideViewport || this.documentHidden;
+		let t = B(this.config), n = this.localizedTitle(t.title), r = sn(e, this.config), i = !t.animations || this.outsideViewport || this.documentHidden;
 		return k`
       <ha-card>
         <article
