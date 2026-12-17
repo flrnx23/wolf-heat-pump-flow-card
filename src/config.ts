@@ -1,10 +1,14 @@
 import {
   ENTITY_KEYS,
+  METRIC_IDS,
   WOLF_CARD_TYPE,
   type BinaryStateMapping,
+  type CardActionConfig,
   type EntityKey,
   type HeatingCoolingValveMapping,
+  type MetricId,
   type OperationModeMapping,
+  type PartActionsConfig,
   type PartialMapping,
   type ResolvedStateMappings,
   type SystemPressureLimits,
@@ -122,6 +126,38 @@ function sanitizeEntities(entities: WolfHeatPumpEntities | undefined): WolfHeatP
   return result;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Keep an action only if it names one; everything else is Home Assistant's business. */
+export function sanitizeAction(value: unknown): CardActionConfig | undefined {
+  if (!isRecord(value) || typeof value.action !== "string" || !value.action.trim()) {
+    return undefined;
+  }
+  return { ...value, action: value.action.trim() };
+}
+
+function sanitizePartActions(value: unknown): Partial<Record<EntityKey, PartActionsConfig>> {
+  const result: Partial<Record<EntityKey, PartActionsConfig>> = {};
+  if (!isRecord(value)) return result;
+  for (const key of ENTITY_KEYS) {
+    const entry = value[key];
+    if (!isRecord(entry)) continue;
+    const tap = sanitizeAction(entry.tap_action);
+    const hold = sanitizeAction(entry.hold_action);
+    if (tap || hold) {
+      result[key] = { ...(tap ? { tap_action: tap } : {}), ...(hold ? { hold_action: hold } : {}) };
+    }
+  }
+  return result;
+}
+
+function sanitizeHiddenMetrics(value: unknown): MetricId[] {
+  if (!Array.isArray(value)) return [];
+  return METRIC_IDS.filter((id) => value.includes(id));
+}
+
 export function resolveMappings(
   config: Pick<
     WolfHeatPumpFlowCardConfig,
@@ -155,6 +191,8 @@ export function normalizeConfig(
   config: WolfHeatPumpFlowCardConfig,
 ): ResolvedWolfHeatPumpFlowCardConfig {
   const threshold = config.flow_rate_threshold;
+  const tapAction = sanitizeAction(config.tap_action);
+  const holdAction = sanitizeAction(config.hold_action);
   return {
     type: WOLF_CARD_TYPE,
     ...(typeof config.title === "string" ? { title: config.title } : {}),
@@ -168,6 +206,7 @@ export function normalizeConfig(
     animations: config.animations ?? true,
     temperature_coloring: config.temperature_coloring ?? false,
     show_legend: config.show_legend ?? true,
+    show_fullscreen_button: config.show_fullscreen_button ?? true,
     flow_rate_threshold:
       typeof threshold === "number" && Number.isFinite(threshold) && threshold >= 0
         ? threshold
@@ -178,6 +217,10 @@ export function normalizeConfig(
       warningHigh: optionalNonNegative(config.system_pressure_warning_high),
       criticalHigh: optionalNonNegative(config.system_pressure_critical_high),
     },
+    ...(tapAction ? { tap_action: tapAction } : {}),
+    ...(holdAction ? { hold_action: holdAction } : {}),
+    actions: sanitizePartActions(config.actions),
+    hidden_metrics: sanitizeHiddenMetrics(config.hidden_metrics),
   };
 }
 

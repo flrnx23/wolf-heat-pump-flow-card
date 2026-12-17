@@ -10,6 +10,8 @@
  * - one clear nearest part opens directly;
  * - a tap that lands right on a part needs only half the usual margin over
  *   its neighbours, so aiming at an icon or a value just works;
+ * - a tap exactly on one part's sensor dot or label wins outright, even where
+ *   a neighbour's larger focus ring overlaps it (zooming in relies on this);
  * - several parts that are about equally close produce a short list the user
  *   picks from, rather than a guess;
  * - large containers (tank, heating circuit) only win when nothing more
@@ -31,6 +33,12 @@ export interface HitTarget {
   container: boolean;
   /** Hit shapes in diagram (viewBox) units; the first one is the main shape. */
   shapes: HitShape[];
+  /**
+   * The part's own marks, such as its sensor dot and its labels. A touch
+   * inside them is unmistakably meant for this part, unlike one that is only
+   * inside its generous focus ring.
+   */
+  exact?: HitShape[];
 }
 
 export interface Point {
@@ -130,6 +138,12 @@ export function resolveTouchTarget<T extends HitTarget>(
     const container = near[0];
     return container ? { kind: "target", target: container.target } : { kind: "none" };
   }
+
+  const exactHits = specific.filter(({ target }) =>
+    target.exact?.some((shape) => distanceToShape(point, shape) === 0),
+  );
+  const [exact] = exactHits;
+  if (exact && exactHits.length === 1) return { kind: "target", target: exact.target };
 
   const [best, second] = specific;
   if (!best) return { kind: "none" };
@@ -240,11 +254,13 @@ export function collectDiagramHitTargets(svg: Element): DiagramHitTarget[] {
     const main = core ?? ringShape(element.querySelector(":scope > .focus-ring"));
     const shapes = [...(main ? [main] : []), ...texts];
     if (shapes.length === 0) continue;
+    const exact = [...(core ? [core] : []), ...texts];
     targets.push({
       key,
       label: element.getAttribute("aria-label") ?? key,
       container: element.hasAttribute("data-hit-container"),
       shapes,
+      ...(exact.length > 0 ? { exact } : {}),
       element,
     });
   }

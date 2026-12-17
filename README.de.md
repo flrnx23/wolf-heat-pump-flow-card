@@ -135,8 +135,9 @@ Der Editor bietet Gruppen für:
 - Hydraulik, Pumpen und Ventile
 - Verdichter, Ventilator und Zusatzheizer
 - Betriebszustände
-- Leistungswerte
-- Darstellung und Layout
+- Leistungs- und Energiewerte
+- Aktionen beim Antippen und Gedrückthalten
+- Darstellung, einschließlich Vollbild-Knopf und ausgeblendeter Kacheln
 
 Die Sprachauswahl im grafischen Editor bietet **Deutsch** und **Englisch** (`de` und `en`). Ist `language` nicht gesetzt, folgt die Karte für die Abwärtskompatibilität der Sprache von Home Assistant beziehungsweise des Browsers.
 
@@ -144,26 +145,31 @@ Statusrollen können aus `sensor`, `binary_sensor` oder `input_boolean` gewählt
 
 ## Konfigurationsoptionen
 
-| Option                          | Typ     | Standard                        | Bedeutung                                                                                                 |
-| ------------------------------- | ------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `type`                          | String  | erforderlich                    | Muss `custom:wolf-heat-pump-flow-card` sein.                                                              |
-| `title`                         | String  | nicht gesetzt                   | Optionale Überschrift.                                                                                    |
-| `language`                      | String  | Home-Assistant-/Browser-Sprache | `de` oder `en`; überschreibt die Sprache der Kartenbeschriftungen.                                        |
-| `entities`                      | Objekt  | leer                            | Zuordnung der optionalen Entity-Rollen.                                                                   |
-| `animations`                    | Boolean | `true`                          | Animiert aktive Leitungen und Komponenten.                                                                |
-| `temperature_coloring`          | Boolean | `false`                         | Aktiviert eine optionale temperaturabhängige Leitungsfärbung.                                             |
-| `show_legend`                   | Boolean | `true`                          | Zeigt die Legende für Vorlauf und Rücklauf.                                                               |
-| `label_mode`                    | String  | `friendly`                      | `technical`, `friendly`, `both` oder `hidden`. `both` zeigt die Kürzel nur bei Karten über 420 px Breite. |
-| `layout`                        | String  | `auto`                          | `auto` oder `wide`; beide verwenden das breite Hydraulikschema.                                           |
-| `flow_rate_threshold`           | Zahl    | `0.1`                           | Mindestbetrag des Volumenstroms für eine gemessene Strömung.                                              |
-| `system_pressure_critical_low`  | Zahl    | nicht gesetzt                   | Kritische Untergrenze des Anlagendrucks in bar.                                                           |
-| `system_pressure_warning_low`   | Zahl    | nicht gesetzt                   | Untere Warnschwelle des Anlagendrucks in bar.                                                             |
-| `system_pressure_warning_high`  | Zahl    | nicht gesetzt                   | Obere Warnschwelle des Anlagendrucks in bar.                                                              |
-| `system_pressure_critical_high` | Zahl    | nicht gesetzt                   | Kritische Obergrenze des Anlagendrucks in bar.                                                            |
-| `state_mapping`                 | Objekt  | eingebautes Mapping             | Rohwerte für aktive und inaktive Binärzustände.                                                           |
-| `operation_mode_mapping`        | Objekt  | eingebautes Mapping             | Rohwerte für Betriebsarten.                                                                               |
-| `three_way_valve_mapping`       | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Warmwasser.                                                                  |
-| `heating_cooling_valve_mapping` | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Kühlung.                                                                     |
+| Option                          | Typ     | Standard                        | Bedeutung                                                                                                                                             |
+| ------------------------------- | ------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                          | String  | erforderlich                    | Muss `custom:wolf-heat-pump-flow-card` sein.                                                                                                          |
+| `title`                         | String  | nicht gesetzt                   | Optionale Überschrift.                                                                                                                                |
+| `language`                      | String  | Home-Assistant-/Browser-Sprache | `de` oder `en`; überschreibt die Sprache der Kartenbeschriftungen.                                                                                    |
+| `entities`                      | Objekt  | leer                            | Zuordnung der optionalen Entity-Rollen.                                                                                                               |
+| `animations`                    | Boolean | `true`                          | Animiert aktive Leitungen und Komponenten.                                                                                                            |
+| `temperature_coloring`          | Boolean | `false`                         | Aktiviert eine optionale temperaturabhängige Leitungsfärbung.                                                                                         |
+| `show_legend`                   | Boolean | `true`                          | Zeigt die Legende für Vorlauf und Rücklauf.                                                                                                           |
+| `show_fullscreen_button`        | Boolean | `true`                          | Zeigt den Knopf für die zoombare Vollbild-Ansicht.                                                                                                    |
+| `label_mode`                    | String  | `friendly`                      | `technical`, `friendly`, `both` oder `hidden`. `both` zeigt die Kürzel nur bei Karten über 420 px Breite.                                             |
+| `layout`                        | String  | `auto`                          | `auto` oder `wide`; beide verwenden das breite Hydraulikschema.                                                                                       |
+| `flow_rate_threshold`           | Zahl    | `0.1`                           | Mindestbetrag des Volumenstroms für eine gemessene Strömung.                                                                                          |
+| `system_pressure_critical_low`  | Zahl    | nicht gesetzt                   | Kritische Untergrenze des Anlagendrucks in bar.                                                                                                       |
+| `system_pressure_warning_low`   | Zahl    | nicht gesetzt                   | Untere Warnschwelle des Anlagendrucks in bar.                                                                                                         |
+| `system_pressure_warning_high`  | Zahl    | nicht gesetzt                   | Obere Warnschwelle des Anlagendrucks in bar.                                                                                                          |
+| `system_pressure_critical_high` | Zahl    | nicht gesetzt                   | Kritische Obergrenze des Anlagendrucks in bar.                                                                                                        |
+| `state_mapping`                 | Objekt  | eingebautes Mapping             | Rohwerte für aktive und inaktive Binärzustände.                                                                                                       |
+| `operation_mode_mapping`        | Objekt  | eingebautes Mapping             | Rohwerte für Betriebsarten.                                                                                                                           |
+| `three_way_valve_mapping`       | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Warmwasser.                                                                                                              |
+| `heating_cooling_valve_mapping` | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Kühlung.                                                                                                                 |
+| `tap_action`                    | Objekt  | `more-info`                     | Aktion beim Antippen eines Bauteils oder einer Kachel; siehe [Aktionen beim Antippen und Gedrückthalten](#aktionen-beim-antippen-und-gedrückthalten). |
+| `hold_action`                   | Objekt  | `none`                          | Aktion beim Gedrückthalten eines Bauteils oder einer Kachel.                                                                                          |
+| `actions`                       | Objekt  | nicht gesetzt                   | Abweichende `tap_action` / `hold_action` je Entity-Rolle.                                                                                             |
+| `hidden_metrics`                | Liste   | nicht gesetzt                   | Kacheln unter dem Schema, die ausgeblendet werden, z. B. `[cop_today, spf]`; siehe [Effizienz und Störungen](#effizienz-und-störungen).               |
 
 Die Option `language` beeinflusst ausschließlich die dargestellten Beschriftungen. Entity-IDs und Rohwerte der Integrationen bleiben davon unberührt.
 
@@ -184,46 +190,85 @@ Auf dem Smartphone erscheint das Schema mit weniger als der Hälfte seiner Deskt
 - **Tippen trifft das nächstgelegene Bauteil.** Eine Berührung öffnet das Bauteil, das dem Finger am nächsten liegt, auch wenn sie leicht danebenliegt. Liegen mehrere Bauteile etwa gleich nah, etwa in der Spalte des Hydraulikmoduls, fragt eine kurze Auswahl nach, welches gemeint war. Leitungen reagieren nicht auf Berührung; ihre Temperaturen öffnen sich über die Messwerte daneben.
 - **Größere Messwerte auf schmalen Karten.** Unter 600 px Kartenbreite werden Werte und Beschriftungen größer dargestellt. Unter 420 px (Smartphone-Breite) entfallen bei `label_mode: both` außerdem die zusätzlichen technischen Kürzel.
 - **Querformat.** Im Querformat nutzt das Schema die volle Kartenbreite und wird etwa doppelt so groß; das Dashboard wird dann gescrollt.
-- **Zoomen.** Home Assistant deaktiviert das Zoomen mit zwei Fingern. Die Companion-App bietet dafür in ihren Einstellungen die Option _Pinch to zoom_.
+- **Vollbild mit Zoom.** Der Knopf in der rechten oberen Ecke des Schemas öffnet es bildschirmfüllend. Mit zwei Fingern, dem Mausrad oder der Werkzeugleiste wird gezoomt, ein vergrößertes Schema lässt sich mit einem Finger verschieben. Antippen und Gedrückthalten funktionieren wie auf der Karte; Escape oder der Schließen-Knopf führen zurück. `show_fullscreen_button: false` blendet den Knopf aus.
+- **Zoomen der Seite.** Home Assistant deaktiviert das Zoomen mit zwei Fingern für das Dashboard. Die Companion-App bietet dafür in ihren Einstellungen die Option _Pinch to zoom_.
 
 Bedienung mit Maus und Tastatur bleibt unverändert.
+
+### Aktionen beim Antippen und Gedrückthalten
+
+Standardmäßig öffnet ein Tippen auf ein Bauteil, einen Messwert oder eine Kachel den Detaildialog der Entität; Gedrückthalten bewirkt nichts. Beides lässt sich mit den üblichen Home-Assistant-Aktionen ändern (`more-info`, `toggle`, `navigate`, `url`, `perform-action`, `assist`, `none`): für die ganze Karte im grafischen Editor unter **Interaktionen** oder je Entity-Rolle im YAML:
+
+```yaml
+tap_action:
+  action: more-info
+hold_action:
+  action: navigate
+  navigation_path: /history
+actions:
+  dhw_target_temperature:
+    tap_action:
+      action: perform-action
+      perform_action: water_heater.set_temperature
+      target:
+        entity_id: water_heater.wolf
+      data:
+        temperature: 55
+      confirmation: true
+  compressor:
+    hold_action:
+      action: none
+```
+
+Die Aktion eines einzelnen Bauteils hat Vorrang vor der kartenweiten. Ein `toggle` auf eine nur lesbare Entität wie `sensor` oder `binary_sensor` wird ignoriert: Antippen öffnet dann den Detaildialog, Gedrückthalten bewirkt nichts. Integrationen, die nur Messwerte liefern, funktionieren deshalb mit den Standardeinstellungen; zum Ändern von Werten braucht es eine schreibbare Entität, etwa aus einer anderen Integration oder ein Skript. Ein Bauteil, dessen Aktionen nichts bewirken können, etwa `none` oder `more-info` ohne Entität, bleibt nicht anklickbar. Auf Touchscreens dauert das Gedrückthalten eine halbe Sekunde und wird durch Scrollen abgebrochen.
+
+### Effizienz und Störungen
+
+- **COP heute und JAZ.** Mit `electrical_energy_today` und `thermal_energy_today` zeigt die Karte den heutigen COP als Wärme geteilt durch Strom. `electrical_energy_year` und `thermal_energy_year` ergeben auf dieselbe Weise die Jahresarbeitszahl (JAZ). Geeignet sind Zähler, die täglich bzw. jährlich neu beginnen, etwa [Verbrauchszähler (utility_meter)](https://www.home-assistant.io/integrations/utility_meter/) mit täglichem und jährlichem Zyklus; für die JAZ funktionieren auch Gesamtzähler seit Inbetriebnahme. Wh, kWh, MWh, MJ und GJ werden automatisch umgerechnet. Ist von einem Paar nur ein Zähler gesetzt, zeigt die Karte stattdessen dessen Energie.
+- **Kacheln ausblenden.** `hidden_metrics` blendet Kacheln aus, auch wenn ihre Entitäten gesetzt sind: `operation_mode`, `electrical_power`, `thermal_power`, `cop` (gemessen oder berechnet), `cop_today`, `spf` (JAZ), `flow_rate`, `system_pressure`, `heating_target_temperature`, `compressor_modulation`, `compressor_frequency`, `fan_speed`, `outdoor_temperature`. Im grafischen Editor steht die Auswahl unter **Darstellung**.
+- **Störungshinweis.** Solange eine Störung aktiv ist, nennt ein Hinweis über dem Schema die Ursache: den Text von `fault_message`, falls konfiguriert, sonst den numerischen Code von `fault`. Ein Tippen auf den Hinweis führt die Aktion der Störungstext-, Störungs- oder Betriebsart-Entität aus.
 
 ## Unterstützte Entity-Rollen
 
 Alle Rollen sind optional.
 
-| Rolle                          | Zweck                                   |
-| ------------------------------ | --------------------------------------- |
-| `outdoor_temperature`          | Außentemperatur                         |
-| `heat_pump_supply_temperature` | Kessel-/Vorlauftemperatur im Innenmodul |
-| `heat_pump_return_temperature` | Rücklauftemperatur der Wärmepumpe       |
-| `system_temperature`           | System- oder Sammlertemperatur          |
-| `flow_rate`                    | aktueller Volumenstrom                  |
-| `system_pressure`              | aktueller Anlagendruck                  |
-| `dhw_temperature`              | Warmwasserspeichertemperatur            |
-| `dhw_target_temperature`       | Warmwasser-Solltemperatur               |
-| `heating_supply_temperature`   | Heizkreis-Vorlauftemperatur             |
-| `heating_return_temperature`   | Heizkreis-Rücklauftemperatur            |
-| `heating_target_temperature`   | Heizkreis-Solltemperatur                |
-| `heating_circuit_pump`         | Heizkreispumpe                          |
-| `primary_pump`                 | Primär- oder Zubringerpumpe             |
-| `compressor`                   | Verdichterstatus                        |
-| `fan`                          | Ventilatorstatus                        |
-| `fan_speed`                    | Ventilatordrehzahl                      |
-| `auxiliary_heater`             | elektrischer Zusatzheizer               |
-| `defrost_active`               | expliziter Abtaustatus                  |
-| `fault`                        | Störstatus oder numerischer Fehlercode  |
-| `heating_active`               | Heizanforderung                         |
-| `dhw_active`                   | Warmwasserstatus                        |
-| `cooling_active`               | expliziter Kühlstatus                   |
-| `operation_mode`               | übergeordnete Betriebsart               |
-| `three_way_valve`              | Umschaltventil Heizung/Warmwasser       |
-| `heating_cooling_valve`        | Umschaltventil Heizung/Kühlung          |
-| `electrical_power`             | aktuelle elektrische Leistung           |
-| `thermal_power`                | aktuelle thermische Leistung            |
-| `cop`                          | aktueller COP                           |
-| `compressor_modulation`        | aktuelle Verdichtermodulation           |
-| `compressor_frequency`         | aktuelle Verdichterfrequenz             |
+| Rolle                          | Zweck                                            |
+| ------------------------------ | ------------------------------------------------ |
+| `outdoor_temperature`          | Außentemperatur                                  |
+| `heat_pump_supply_temperature` | Kessel-/Vorlauftemperatur im Innenmodul          |
+| `heat_pump_return_temperature` | Rücklauftemperatur der Wärmepumpe                |
+| `system_temperature`           | System- oder Sammlertemperatur                   |
+| `flow_rate`                    | aktueller Volumenstrom                           |
+| `system_pressure`              | aktueller Anlagendruck                           |
+| `dhw_temperature`              | Warmwasserspeichertemperatur                     |
+| `dhw_target_temperature`       | Warmwasser-Solltemperatur                        |
+| `heating_supply_temperature`   | Heizkreis-Vorlauftemperatur                      |
+| `heating_return_temperature`   | Heizkreis-Rücklauftemperatur                     |
+| `heating_target_temperature`   | Heizkreis-Solltemperatur                         |
+| `heating_circuit_pump`         | Heizkreispumpe                                   |
+| `primary_pump`                 | Primär- oder Zubringerpumpe                      |
+| `compressor`                   | Verdichterstatus                                 |
+| `fan`                          | Ventilatorstatus                                 |
+| `fan_speed`                    | Ventilatordrehzahl                               |
+| `auxiliary_heater`             | elektrischer Zusatzheizer                        |
+| `defrost_active`               | expliziter Abtaustatus                           |
+| `fault`                        | Störstatus oder numerischer Fehlercode           |
+| `heating_active`               | Heizanforderung                                  |
+| `dhw_active`                   | Warmwasserstatus                                 |
+| `cooling_active`               | expliziter Kühlstatus                            |
+| `operation_mode`               | übergeordnete Betriebsart                        |
+| `three_way_valve`              | Umschaltventil Heizung/Warmwasser                |
+| `heating_cooling_valve`        | Umschaltventil Heizung/Kühlung                   |
+| `electrical_power`             | aktuelle elektrische Leistung                    |
+| `thermal_power`                | aktuelle thermische Leistung                     |
+| `cop`                          | aktueller COP                                    |
+| `compressor_modulation`        | aktuelle Verdichtermodulation                    |
+| `compressor_frequency`         | aktuelle Verdichterfrequenz                      |
+| `electrical_energy_today`      | heute verbrauchter Strom (Tageszähler)           |
+| `thermal_energy_today`         | heute erzeugte Wärme (Tageszähler)               |
+| `electrical_energy_year`       | Strom im laufenden Jahr oder seit Inbetriebnahme |
+| `thermal_energy_year`          | Wärme im laufenden Jahr oder seit Inbetriebnahme |
+| `fault_message`                | Text der aktuellen Störung                       |
 
 ## Zustandsmappings
 

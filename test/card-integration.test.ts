@@ -116,6 +116,7 @@ describe("native Home Assistant config form", () => {
       "language",
       "entities",
       "pressure_limits",
+      "interactions",
       "display",
     ]);
     expect(form.computeLabel).toEqual(expect.any(Function));
@@ -196,10 +197,16 @@ describe("native Home Assistant config form", () => {
       "animations",
       "temperature_coloring",
       "show_legend",
+      "show_fullscreen_button",
       "label_mode",
       "layout",
       "flow_rate_threshold",
+      "hidden_metrics",
     ]);
+    const hidden = controls.find(({ name }) => name === "hidden_metrics");
+    if (!hidden || !("select" in hidden.selector)) throw new Error("Missing tile selector");
+    expect(hidden.selector.select.multiple).toBe(true);
+    expect(hidden.selector.select.options.map(({ value }) => value)).toContain("spf");
     expect(controls.find(({ name }) => name === "animations")?.selector).toEqual({
       boolean: {},
     });
@@ -256,6 +263,32 @@ describe("native Home Assistant config form", () => {
     expect(() =>
       assertConfig({ system_pressure_warning_low: 2, system_pressure_warning_high: 1.5 }),
     ).toThrow(/ordered/i);
+    expect(() =>
+      assertConfig({
+        tap_action: { action: "navigate", navigation_path: "/energy" },
+        actions: { compressor: { hold_action: { action: "none" } } },
+      }),
+    ).not.toThrow();
+    expect(() => assertConfig({ tap_action: "more-info" })).toThrow(/action object/i);
+    expect(() => assertConfig({ hidden_metrics: ["cop_today", "spf"] })).not.toThrow();
+    expect(() => assertConfig({ hidden_metrics: "spf" })).toThrow(/list/i);
+    expect(() => assertConfig({ hidden_metrics: ["jaz"] })).toThrow(/unknown tile/i);
+    expect(() => assertConfig({ actions: [] })).toThrow(/entity roles/i);
+    expect(() => assertConfig({ actions: { boiler: {} } })).toThrow(/not a supported/i);
+    expect(() => assertConfig({ actions: { fan: { tap_action: {} } } })).toThrow(/action object/i);
+  });
+
+  it("offers Home Assistant's action pickers for tap and hold", () => {
+    const form = CardClass.getConfigForm();
+    const interactions = form.schema.find(({ name }) => name === "interactions");
+    if (!interactions || !isExpandable(interactions)) throw new Error("Missing interactions");
+    const controls = interactions.schema.filter(isControl);
+    expect(controls.map(({ name, selector }) => ({ name, selector }))).toEqual([
+      { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
+      { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+    ]);
+    expect(controls.every((control) => form.computeLabel(control))).toBe(true);
+    expect(controls.every((control) => form.computeHelper(control))).toBe(true);
   });
 });
 
@@ -1123,5 +1156,503 @@ describe("custom card rendering and interaction", () => {
       ?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
 
     expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe("tap and hold actions", () => {
+  const pumpConfig = (
+    extra: Partial<WolfHeatPumpFlowCardConfig> = {},
+  ): WolfHeatPumpFlowCardConfig => ({
+    type: WOLF_CARD_TYPE,
+    entities: { compressor: "sensor.demo_compressor", fan: "sensor.demo_fan" },
+    ...extra,
+  });
+  const pumpStates = (): HomeAssistantLike =>
+    hass({
+      "sensor.demo_compressor": { state: "on", attributes: {} },
+      "sensor.demo_fan": { state: "on", attributes: {} },
+    });
+  const record = (card: WolfHeatPumpFlowCard): { more: string[]; actions: unknown[] } => {
+    const seen = { more: [] as string[], actions: [] as unknown[] };
+    card.addEventListener("hass-more-info", (event) => {
+      seen.more.push((event as CustomEvent<{ entityId: string }>).detail.entityId);
+    });
+    card.addEventListener("hass-action", (event) => {
+      seen.actions.push((event as CustomEvent).detail);
+    });
+    return seen;
+  };
+  const press = (target: Element, init: PointerEventInit = {}): void => {
+    target.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        composed: true,
+        pointerType: "mouse",
+        button: 0,
+        pointerId: 1,
+        ...init,
+      }),
+    );
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("keeps more-info as the default and hands other actions to Home Assistant", async () => {
+    const card = await mountCard(
+      pumpConfig({
+        tap_action: { action: "navigate", navigation_path: "/energy" },
+        actions: { fan: { tap_action: { action: "more-info" } } },
+      }),
+      pumpStates(),
+    );
+    const seen = record(card);
+    const root = card.shadowRoot;
+
+    root?.querySelector("g.compressor")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    root?.querySelector("g.fan")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(seen.actions).toEqual([
+      {
+        config: {
+          entity: "sensor.demo_compressor",
+          tap_action: { action: "navigate", navigation_path: "/energy" },
+        },
+        action: "tap",
+      },
+    ]);
+    expect(seen.more).toEqual(["sensor.demo_fan"]);
+  });
+
+  it("never toggles read-only entities: taps fall back to more-info, holds to nothing", async () => {
+    const card = await mountCard(
+      pumpConfig({ tap_action: { action: "toggle" }, hold_action: { action: "toggle" } }),
+      pumpStates(),
+    );
+    const seen = record(card);
+    const compressor = card.shadowRoot?.querySelector("g.compressor");
+    if (!compressor) throw new Error("compressor missing");
+    vi.useFakeTimers();
+
+    press(compressor);
+    vi.advanceTimersByTime(1000);
+    compressor.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, composed: true }));
+    compressor.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+
+    expect(seen.actions).toEqual([]);
+    expect(seen.more).toEqual(["sensor.demo_compressor"]);
+  });
+
+  it("makes parts inert whose actions cannot do anything", async () => {
+    const card = await mountCard(
+      pumpConfig({
+        actions: {
+          fan: { tap_action: { action: "none" } },
+          primary_pump: { tap_action: { action: "navigate", navigation_path: "/pumps" } },
+        },
+      }),
+      pumpStates(),
+    );
+    const root = card.shadowRoot;
+    expect(root?.querySelector("g.fan")?.getAttribute("role")).toBeNull();
+    expect(root?.querySelector("g.compressor")?.getAttribute("role")).toBe("button");
+    // No entity, but a navigation target: still worth a tap.
+    expect(root?.querySelector('[data-hit-key="primaryPump"]')).not.toBeNull();
+  });
+
+  it("runs the hold action after a long press and skips the tap that follows", async () => {
+    const hold = { action: "navigate", navigation_path: "/history" };
+    const card = await mountCard(pumpConfig({ hold_action: hold }), pumpStates());
+    const seen = record(card);
+    const compressor = card.shadowRoot?.querySelector("g.compressor");
+    if (!compressor) throw new Error("compressor missing");
+    vi.useFakeTimers();
+
+    press(compressor);
+    vi.advanceTimersByTime(499);
+    expect(seen.actions).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(seen.actions).toEqual([
+      {
+        config: { entity: "sensor.demo_compressor", hold_action: hold },
+        action: "hold",
+      },
+    ]);
+    compressor.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, composed: true }));
+    compressor.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    expect(seen.more).toEqual([]);
+
+    // A short press is an ordinary tap.
+    press(compressor);
+    vi.advanceTimersByTime(200);
+    compressor.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, composed: true }));
+    compressor.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    vi.advanceTimersByTime(1000);
+    expect(seen.more).toEqual(["sensor.demo_compressor"]);
+    expect(seen.actions).toHaveLength(1);
+
+    // Moving the pointer (scrolling) cancels the hold.
+    press(compressor, { clientX: 10, clientY: 10 });
+    compressor.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        composed: true,
+        pointerId: 1,
+        clientX: 10,
+        clientY: 40,
+      }),
+    );
+    vi.advanceTimersByTime(1000);
+    expect(seen.actions).toHaveLength(1);
+  });
+
+  it("resolves a touch hold to the nearest part and supports tiles", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: { fan: "sensor.demo_fan", electrical_power: "sensor.demo_power" },
+        hold_action: { action: "more-info", entity: "sensor.history" },
+      },
+      hass({
+        "sensor.demo_fan": { state: "on", attributes: {} },
+        "sensor.demo_power": { state: "1.2", attributes: { unit_of_measurement: "kW" } },
+      }),
+    );
+    const svg = stubScreenMatrix(card);
+    const seen = record(card);
+    vi.useFakeTimers();
+
+    press(svg, { pointerType: "touch", clientX: 470 * 0.4, clientY: 122 * 0.4 });
+    vi.advanceTimersByTime(500);
+    expect(seen.actions).toEqual([
+      {
+        config: {
+          entity: "sensor.demo_fan",
+          hold_action: { action: "more-info", entity: "sensor.history" },
+        },
+        action: "hold",
+      },
+    ]);
+    expect(card.shadowRoot?.querySelector("g.fan")?.classList.contains("is-touch-hit")).toBe(true);
+
+    const tile = card.shadowRoot?.querySelector(
+      'button.metric[data-action-role="electrical_power"]',
+    );
+    if (!tile) throw new Error("tile missing");
+    press(tile, { pointerType: "touch" });
+    vi.advanceTimersByTime(500);
+    expect(seen.actions).toHaveLength(2);
+    expect((seen.actions[1] as { config: { entity: string } }).config.entity).toBe(
+      "sensor.demo_power",
+    );
+  });
+});
+
+describe("energy-based performance factors", () => {
+  it("shows today's COP and the seasonal factor from energy counters", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        language: "de",
+        entities: {
+          electrical_energy_today: "sensor.el_today",
+          thermal_energy_today: "sensor.th_today",
+          electrical_energy_year: "sensor.el_year",
+          thermal_energy_year: "sensor.th_year",
+        },
+      },
+      hass({
+        "sensor.el_today": { state: "2500", attributes: { unit_of_measurement: "Wh" } },
+        "sensor.th_today": { state: "9.5", attributes: { unit_of_measurement: "kWh" } },
+        "sensor.el_year": { state: "1.25", attributes: { unit_of_measurement: "MWh" } },
+        "sensor.th_year": { state: "5000", attributes: { unit_of_measurement: "kWh" } },
+      }),
+    );
+    const tiles = Array.from(card.shadowRoot?.querySelectorAll(".metric") ?? []).map((tile) => ({
+      label: tile.querySelector(".metric-label")?.textContent?.trim(),
+      value: tile.querySelector(".metric-value")?.textContent?.trim(),
+      title: tile.getAttribute("title"),
+    }));
+    expect(tiles).toEqual([
+      { label: "COP heute", value: "3.80", title: "Wärme: 9.5 kWh · Strom: 2500 Wh" },
+      { label: "JAZ", value: "4.00", title: "Wärme: 5000 kWh · Strom: 1.25 MWh" },
+    ]);
+
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+    card.shadowRoot?.querySelector<HTMLButtonElement>("button.metric")?.click();
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({ entityId: "sensor.th_today" });
+  });
+
+  it("shows a lone counter as energy and a dash without electricity", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        language: "en",
+        entities: {
+          electrical_energy_today: "sensor.el_today",
+          thermal_energy_today: "sensor.th_today",
+          thermal_energy_year: "sensor.th_year",
+        },
+      },
+      hass({
+        "sensor.el_today": { state: "0", attributes: { unit_of_measurement: "kWh" } },
+        "sensor.th_today": { state: "0", attributes: { unit_of_measurement: "kWh" } },
+        "sensor.th_year": { state: "4200", attributes: { unit_of_measurement: "kWh" } },
+      }),
+    );
+    const text = Array.from(card.shadowRoot?.querySelectorAll(".metric") ?? []).map((tile) =>
+      tile.textContent?.replace(/\s+/g, " ").trim(),
+    );
+    expect(text).toEqual(["COP today —", "Heat this year 4200 kWh"]);
+  });
+});
+
+describe("hidden tiles", () => {
+  it("leaves out the tiles listed in hidden_metrics", async () => {
+    const entities = {
+      operation_mode: "sensor.mode",
+      electrical_power: "sensor.el_power",
+      thermal_power: "sensor.th_power",
+      electrical_energy_today: "sensor.el_today",
+      thermal_energy_today: "sensor.th_today",
+      electrical_energy_year: "sensor.el_year",
+      thermal_energy_year: "sensor.th_year",
+    };
+    const states = hass({
+      "sensor.mode": { state: "Heizen", attributes: {} },
+      "sensor.el_power": { state: "1", attributes: { unit_of_measurement: "kW" } },
+      "sensor.th_power": { state: "4", attributes: { unit_of_measurement: "kW" } },
+      "sensor.el_today": { state: "2", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.th_today": { state: "8", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.el_year": { state: "1000", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.th_year": { state: "4000", attributes: { unit_of_measurement: "kWh" } },
+    });
+    const labels = (card: WolfHeatPumpFlowCard): string[] =>
+      Array.from(card.shadowRoot?.querySelectorAll(".metric-label") ?? []).map(
+        (label) => label.textContent?.trim() ?? "",
+      );
+
+    const all = await mountCard({ type: WOLF_CARD_TYPE, language: "en", entities }, states);
+    expect(labels(all)).toEqual([
+      "Operating mode",
+      "Electrical power",
+      "Thermal power",
+      "COP*",
+      "COP today",
+      "SPF",
+    ]);
+
+    const trimmed = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        language: "en",
+        entities,
+        hidden_metrics: ["operation_mode", "cop", "spf"],
+      },
+      states,
+    );
+    expect(labels(trimmed)).toEqual(["Electrical power", "Thermal power", "COP today"]);
+  });
+});
+
+describe("fault banner", () => {
+  it("names the fault code or message while a fault is active", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        language: "de",
+        entities: { fault: "sensor.fault_code" },
+      },
+      hass({ "sensor.fault_code": { state: "42", attributes: {} } }),
+    );
+    const banner = (): Element | null | undefined =>
+      card.shadowRoot?.querySelector(".fault-banner-region");
+    expect(banner()?.getAttribute("role")).toBe("alert");
+    expect(banner()?.textContent?.replace(/\s+/g, " ").trim()).toBe("Störung Code 42");
+
+    card.setConfig({
+      type: WOLF_CARD_TYPE,
+      language: "de",
+      entities: { fault: "sensor.fault_code", fault_message: "sensor.fault_text" },
+    });
+    card.hass = hass({
+      "sensor.fault_code": { state: "42", attributes: {} },
+      "sensor.fault_text": { state: "Hochdruckstörung", attributes: {} },
+    });
+    await card.updateComplete;
+    expect(banner()?.textContent).toContain("Hochdruckstörung");
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+    banner()?.querySelector<HTMLButtonElement>("button.fault-banner")?.click();
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({ entityId: "sensor.fault_text" });
+
+    card.hass = hass({
+      "sensor.fault_code": { state: "0", attributes: {} },
+      "sensor.fault_text": { state: "Keine Störung", attributes: {} },
+    });
+    await card.updateComplete;
+    expect(banner()).toBeNull();
+  });
+});
+
+describe("full-screen view", () => {
+  const config = (extra: Partial<WolfHeatPumpFlowCardConfig> = {}): WolfHeatPumpFlowCardConfig => ({
+    type: WOLF_CARD_TYPE,
+    title: "Wolf",
+    language: "en",
+    entities: {
+      fan: "sensor.demo_fan",
+      flow_rate: "sensor.demo_flow",
+      heat_pump_supply_temperature: "sensor.demo_supply",
+    },
+    ...extra,
+  });
+  const states = (): HomeAssistantLike =>
+    hass({
+      "sensor.demo_fan": { state: "on", attributes: {} },
+      "sensor.demo_flow": { state: "12.9", attributes: { unit_of_measurement: "L/min" } },
+      "sensor.demo_supply": { state: "36.4", attributes: { unit_of_measurement: "°C" } },
+    });
+  const open = async (card: WolfHeatPumpFlowCard): Promise<HTMLDialogElement> => {
+    card.shadowRoot?.querySelector<HTMLButtonElement>(".fullscreen-button")?.click();
+    await card.updateComplete;
+    const dialog = card.shadowRoot?.querySelector<HTMLDialogElement>("dialog.fullscreen-dialog");
+    if (!dialog) throw new Error("dialog missing");
+    const viewport = dialog.querySelector(".fullscreen-viewport");
+    if (viewport) {
+      Object.defineProperty(viewport, "getBoundingClientRect", {
+        value: () => new DOMRect(0, 0, 400, 300),
+      });
+    }
+    return dialog;
+  };
+  const transform = (dialog: HTMLDialogElement): string =>
+    dialog.querySelector<HTMLElement>(".fullscreen-content")?.style.transform ?? "";
+  const pointer = (
+    target: Element,
+    type: string,
+    pointerId: number,
+    x: number,
+    y: number,
+    pointerType = "touch",
+  ): void => {
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        composed: true,
+        pointerId,
+        pointerType,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+  };
+
+  it("opens a modal copy of the diagram and closes it again", async () => {
+    const card = await mountCard(config(), states());
+    const button = card.shadowRoot?.querySelector(".fullscreen-button");
+    expect(button?.getAttribute("aria-label")).toBe("Open full screen");
+    // The button sits beside the diagram frame, so touch resolution ignores it.
+    expect(button?.closest(".flow-diagram-frame")).toBeNull();
+
+    const dialog = await open(card);
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector(".fullscreen-title")?.textContent).toBe("Wolf");
+    expect(dialog.querySelector("svg.flow-diagram")).not.toBeNull();
+    expect(transform(dialog)).toBe("translate(0px, 0px) scale(1)");
+
+    dialog.querySelector<HTMLButtonElement>(".fullscreen-close")?.click();
+    await card.updateComplete;
+    expect(dialog.open).toBe(false);
+    expect(dialog.querySelector("svg.flow-diagram")).toBeNull();
+    expect(card.shadowRoot?.activeElement).toBe(button);
+  });
+
+  it("can drop the button", async () => {
+    const card = await mountCard(config({ show_fullscreen_button: false }), states());
+    expect(card.shadowRoot?.querySelector(".fullscreen-button")).toBeNull();
+  });
+
+  it("zooms with the toolbar, the wheel and two fingers", async () => {
+    const card = await mountCard(config(), states());
+    const dialog = await open(card);
+    const viewport = dialog.querySelector(".fullscreen-viewport");
+    if (!viewport) throw new Error("viewport missing");
+
+    dialog.querySelector<HTMLButtonElement>('[data-zoom="in"]')?.click();
+    expect(transform(dialog)).toBe("translate(-100px, -75px) scale(1.5)");
+    dialog.querySelector<HTMLButtonElement>('[data-zoom="reset"]')?.click();
+    expect(transform(dialog)).toBe("translate(0px, 0px) scale(1)");
+
+    viewport.dispatchEvent(
+      new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -500,
+        clientX: 0,
+        clientY: 0,
+      }),
+    );
+    expect(transform(dialog)).toMatch(/^translate\(0px, 0px\) scale\(2\.71/);
+    dialog.querySelector<HTMLButtonElement>('[data-zoom="reset"]')?.click();
+
+    // Fingers 100 px apart move to 200 px apart around the same midpoint.
+    pointer(viewport, "pointerdown", 1, 150, 150);
+    pointer(viewport, "pointerdown", 2, 250, 150);
+    pointer(viewport, "pointermove", 1, 100, 150);
+    pointer(viewport, "pointermove", 2, 300, 150);
+    expect(transform(dialog)).toBe("translate(-200px, -150px) scale(2)");
+    pointer(viewport, "pointerup", 1, 100, 150);
+    pointer(viewport, "pointerup", 2, 300, 150);
+
+    // One finger pans the zoomed drawing; the click after a drag taps nothing.
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+    pointer(viewport, "pointerdown", 3, 200, 200);
+    pointer(viewport, "pointermove", 3, 250, 220);
+    pointer(viewport, "pointerup", 3, 250, 220);
+    expect(transform(dialog)).toBe("translate(-150px, -130px) scale(2)");
+    const fan = dialog.querySelector("g.fan");
+    if (!fan) throw new Error("fan missing");
+    fan.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    expect(listener).not.toHaveBeenCalled();
+
+    // A press that stays put is an ordinary tap again.
+    pointer(fan, "pointerdown", 4, 300, 100, "mouse");
+    pointer(fan, "pointerup", 4, 300, 100, "mouse");
+    fan.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves taps in the full-screen diagram and shows its chooser there", async () => {
+    const card = await mountCard(config(), states());
+    const dialog = await open(card);
+    const svg = dialog.querySelector<SVGSVGElement>("svg.flow-diagram");
+    if (!svg) throw new Error("diagram missing");
+    Object.defineProperty(svg, "getScreenCTM", {
+      configurable: true,
+      value: () => ({ a: 0.4, b: 0, c: 0, d: 0.4, e: 0, f: 0 }),
+    });
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+
+    touchTap(svg, 470, 122);
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({ entityId: "sensor.demo_fan" });
+
+    touchTap(svg, 430, 345);
+    await card.updateComplete;
+    expect(dialog.querySelector(".touch-chooser")).not.toBeNull();
+    expect(card.shadowRoot?.querySelector(".card-shell .touch-chooser")).toBeNull();
+
+    // Escape closes the chooser but keeps the full-screen view.
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    const cancel = new Event("cancel", { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    await card.updateComplete;
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(dialog.querySelector(".touch-chooser")).toBeNull();
+    expect(dialog.open).toBe(true);
   });
 });

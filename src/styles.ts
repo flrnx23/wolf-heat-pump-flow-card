@@ -1142,6 +1142,13 @@ export const cardStyles = css`
       font-size: 15px;
     }
 
+    /* The mode pill has room to grow towards the outdoor unit. */
+    .status-pill {
+      transform: scale(1.2);
+      transform-box: view-box;
+      transform-origin: 24px 24px;
+    }
+
     /* The collector reading sits right beside the heating-supply pipe. */
     .sensor-reading--tight .sensor-code {
       font-size: 13px;
@@ -1171,6 +1178,190 @@ export const cardStyles = css`
     .metrics-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  /* A long press runs the hold action instead of selecting text or opening
+     the iOS callout. */
+  .flow-diagram-frame,
+  .metric,
+  .fault-banner {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .diagram-stage {
+    position: relative;
+  }
+
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    color: var(--wolf-text-color);
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .icon-button .icon {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  .icon-button:focus-visible {
+    outline: 2px solid var(--wolf-focus-color);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-button:hover {
+      background: color-mix(in srgb, var(--wolf-text-color) 8%, transparent);
+    }
+  }
+
+  .icon-button:active {
+    background: color-mix(in srgb, var(--wolf-text-color) 14%, transparent);
+  }
+
+  /* Sits in the empty top-right corner of the drawing. */
+  .fullscreen-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    color: var(--wolf-secondary-text-color);
+    background: color-mix(in srgb, var(--wolf-panel-color) 72%, transparent);
+  }
+
+  /* A modal dialog lives in the browser's top layer, above the dashboard and
+     outside the card's clipping, which a fixed overlay inside the card could
+     not escape. */
+  /* Pinned to all four edges of the viewport: 100vw would include a desktop
+     scrollbar and can exceed the visible width on phones. */
+  .fullscreen-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+      env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    border: none;
+    color: var(--wolf-text-color);
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+  }
+
+  .fullscreen-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fullscreen-dialog::backdrop {
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+  }
+
+  .fullscreen-toolbar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 4px 4px 16px;
+    border-bottom: 1px solid var(--wolf-panel-stroke);
+  }
+
+  .fullscreen-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fullscreen-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    /* Pinch and pan are handled by the card, not by page zoom or scroll. */
+    touch-action: none;
+  }
+
+  .fullscreen-content {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .fullscreen-content .flow-diagram-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .fullscreen-content .flow-diagram {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .fault-banner-region {
+    margin-bottom: 8px;
+  }
+
+  .fault-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--error-color, #db4437) 45%, transparent);
+    border-radius: 12px;
+    color: var(--wolf-text-color);
+    background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent);
+    font: inherit;
+    text-align: start;
+  }
+
+  button.fault-banner {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button.fault-banner:focus-visible {
+    outline: 2px solid var(--wolf-focus-color);
+    outline-offset: 2px;
+  }
+
+  .fault-banner__icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: var(--error-color, #db4437);
+  }
+
+  .fault-banner__title {
+    font-weight: 700;
+  }
+
+  .fault-banner__detail {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--wolf-secondary-text-color);
   }
 
   .touch-chooser {

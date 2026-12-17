@@ -42,6 +42,10 @@ const NUMERIC_ENTITY_MAP = {
   cop: "cop",
   compressorModulation: "compressor_modulation",
   compressorFrequency: "compressor_frequency",
+  electricalEnergyToday: "electrical_energy_today",
+  thermalEnergyToday: "thermal_energy_today",
+  electricalEnergyYear: "electrical_energy_year",
+  thermalEnergyYear: "thermal_energy_year",
 } as const satisfies Record<NumericValueKey, EntityKey>;
 
 /**
@@ -339,6 +343,9 @@ export function resolveCardState(
   );
   const operationMapped = resolveMappedMode(rawMode, mappings.operationMode);
   const explicitFault = resolveFaultState(faultRaw, mappings.binary);
+  const faultNumber = parseNumericState(faultRaw);
+  const faultCode = faultNumber !== undefined && faultNumber !== 0 ? faultRaw : undefined;
+  const faultMessage = entityState(hass, entities, "fault_message") || undefined;
   const explicitDefrost = resolveBinaryState(defrostRaw, mappings.binary);
   const mode = resolveSystemMode(
     {
@@ -406,6 +413,8 @@ export function resolveCardState(
     valvePosition,
     heatingCoolingValvePosition,
     faultActive: explicitFault ?? (operationMapped === "fault" ? true : undefined),
+    ...(faultCode !== undefined ? { faultCode } : {}),
+    ...(faultMessage !== undefined ? { faultMessage } : {}),
     defrostActive: explicitDefrost ?? (operationMapped === "defrost" ? true : undefined),
     compressorActive,
     fanActive,

@@ -46,6 +46,8 @@ type Labels = {
   heater: string;
   primaryPump: string;
   heatingPump: string;
+  /** The heating-circuit pump's label, wrapped to fit between its pipes. */
+  heatingPumpLines: readonly string[];
   diverterValve: string;
   supply: string;
   return: string;
@@ -80,6 +82,7 @@ const DE: Labels = {
   heater: "Heizstab",
   primaryPump: "Primärpumpe",
   heatingPump: "Heizkreispumpe",
+  heatingPumpLines: ["Heizkreis-", "pumpe"],
   diverterValve: "Umschaltventil",
   supply: "Vorlauf",
   return: "Rücklauf",
@@ -125,6 +128,7 @@ const EN: Labels = {
   heater: "Auxiliary heater",
   primaryPump: "Primary pump",
   heatingPump: "Heating circuit pump",
+  heatingPumpLines: ["Heating", "circuit", "pump"],
   diverterValve: "Diverter valve",
   supply: "Supply",
   return: "Return",
@@ -262,30 +266,44 @@ function renderHeading(
   `;
 }
 
+const LABEL_LINE_HEIGHT = 12;
+
+/**
+ * A short label next to a part. `friendly` may be split into lines; the block
+ * stays vertically centred on `y` either way.
+ */
 function renderCompactLabel(
   x: number,
   y: number,
   code: string,
-  friendly: string,
+  friendly: string | readonly string[],
   args: FlowDiagramArgs,
   className = "micro-label",
   anchor: "start" | "middle" | "end" = "start",
 ): TemplateResult | typeof nothing {
   const mode = args.labelMode ?? "friendly";
   if (mode === "hidden") return nothing;
-  if (mode === "both") {
+  if (mode === "technical") {
     return svg`
-      <text class=${className} x=${x} y=${y - 6} text-anchor=${anchor}>
-        <tspan class="label-friendly" x=${x}>${friendly}</tspan>
-        <tspan class="label-code" x=${x} dy="12">${code}</tspan>
+      <text class=${className} x=${x} y=${y} text-anchor=${anchor}>
+        <tspan class="label-code label-code--only">${code}</tspan>
       </text>
     `;
   }
+  const lines = typeof friendly === "string" ? [friendly] : friendly;
+  const lineCount = lines.length + (mode === "both" ? 1 : 0);
+  const top = y - ((lineCount - 1) * LABEL_LINE_HEIGHT) / 2;
   return svg`
-    <text class=${className} x=${x} y=${y} text-anchor=${anchor}>
-      <tspan class=${mode === "technical" ? "label-code label-code--only" : "label-friendly"}>
-        ${mode === "technical" ? code : friendly}
-      </tspan>
+    <text class=${className} x=${x} y=${top} text-anchor=${anchor}>
+      ${lines.map(
+        (line, index) =>
+          svg`<tspan class="label-friendly" x=${x} dy=${index === 0 ? 0 : LABEL_LINE_HEIGHT}>${line}</tspan>`,
+      )}
+      ${
+        mode === "both"
+          ? svg`<tspan class="label-code" x=${x} dy=${LABEL_LINE_HEIGHT}>${code}</tspan>`
+          : nothing
+      }
     </text>
   `;
 }
@@ -391,6 +409,7 @@ function renderPipe(
         clickable && "is-clickable",
       )}
       data-segment=${id}
+      data-action-key=${clickable ? entityKey : nothing}
       style=${`--flow-duration:${duration.toFixed(2)}s${dynamicColor}`}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
@@ -576,6 +595,7 @@ function renderPump(
   cy: number,
   code: string,
   label: string,
+  labelLines: readonly string[],
   entityKey: string,
   active: boolean | undefined,
   args: FlowDiagramArgs,
@@ -610,7 +630,7 @@ function renderPump(
         </g>
       </g>
       <circle class="pump-hub" cx=${cx} cy=${cy} r="4"></circle>
-      ${renderCompactLabel(cx + 27, cy + 4, code, label, args)}
+      ${renderCompactLabel(cx + 25, cy + 4, code, labelLines, args)}
     </g>
   `;
 }
@@ -702,7 +722,7 @@ function renderValve(args: FlowDiagramArgs, labels: Labels): TemplateResult {
         args.labelMode === "hidden"
           ? nothing
           : svg`
-            <text class="valve-port-label" x="395" y="400" text-anchor="end">WW</text>
+            <text class="valve-port-label" x="398" y="430" text-anchor="end">WW</text>
             <text class="valve-port-label" x="442" y="443">HK</text>
           `
       }
@@ -1199,10 +1219,10 @@ function renderWideFlowDiagram(args: FlowDiagramArgs): TemplateResult {
         ${renderHeater(args, labels)}
         ${renderFlowMeter(args, labels)}
         ${renderValve(args, labels)}
-        ${renderPump(570, 430, "ZHP", labels.primaryPump, "primaryPump", state.primaryPumpActive, args, labels)}
+        ${renderPump(570, 430, "ZHP", labels.primaryPump, [labels.primaryPump], "primaryPump", state.primaryPumpActive, args, labels)}
       </g>
 
-      ${renderPump(720, 430, "HKP", labels.heatingPump, "heatingCircuitPump", state.heatingCircuitPumpActive, args, labels)}
+      ${renderPump(720, 430, "HKP", labels.heatingPump, labels.heatingPumpLines, "heatingCircuitPump", state.heatingCircuitPumpActive, args, labels)}
 
       ${
         !args.showLegend || args.labelMode === "hidden"

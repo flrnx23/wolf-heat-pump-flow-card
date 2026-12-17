@@ -1,4 +1,10 @@
-import { ENTITY_KEYS, type EntityKey, type WolfHeatPumpFlowCardConfig } from "./types";
+import {
+  ENTITY_KEYS,
+  METRIC_IDS,
+  type EntityKey,
+  type MetricId,
+  type WolfHeatPumpFlowCardConfig,
+} from "./types";
 import { currentLanguage, localize, normalizeLanguage, type TranslationKey } from "./localize";
 
 type EntityDomain = "binary_sensor" | "input_boolean" | "input_number" | "number" | "sensor";
@@ -35,6 +41,7 @@ interface NumberSelector {
 interface SelectSelector {
   select: {
     mode: "dropdown";
+    multiple?: boolean;
     options: readonly {
       value: string;
       label: string;
@@ -42,8 +49,20 @@ interface SelectSelector {
   };
 }
 
+/** Home Assistant's action picker (more-info, navigate, perform action, …). */
+interface UiActionSelector {
+  ui_action: {
+    default_action?: string;
+  };
+}
+
 type FormSelector =
-  BooleanSelector | EntitySelector | NumberSelector | SelectSelector | TextSelector;
+  | BooleanSelector
+  | EntitySelector
+  | NumberSelector
+  | SelectSelector
+  | TextSelector
+  | UiActionSelector;
 
 export interface ConfigFormControlSchema {
   name: string;
@@ -109,6 +128,11 @@ const ENTITY_GROUPS: Record<EntityKey, EntityGroup> = {
   heating_cooling_valve: "hydraulics",
   compressor_modulation: "components",
   compressor_frequency: "components",
+  electrical_energy_today: "performance",
+  thermal_energy_today: "performance",
+  electrical_energy_year: "performance",
+  thermal_energy_year: "performance",
+  fault_message: "status",
 };
 
 const STATUS_ENTITY_KEYS = new Set<EntityKey>([
@@ -119,6 +143,7 @@ const STATUS_ENTITY_KEYS = new Set<EntityKey>([
   "auxiliary_heater",
   "defrost_active",
   "fault",
+  "fault_message",
   "heating_active",
   "dhw_active",
   "cooling_active",
@@ -158,7 +183,48 @@ const ENTITY_LABEL_KEYS: Record<EntityKey, TranslationKey> = {
   heating_cooling_valve: "component.heating_cooling_valve",
   compressor_modulation: "metric.compressor_modulation",
   compressor_frequency: "metric.compressor_frequency",
+  electrical_energy_today: "metric.electrical_energy_today",
+  thermal_energy_today: "metric.thermal_energy_today",
+  electrical_energy_year: "metric.electrical_energy_year",
+  thermal_energy_year: "metric.thermal_energy_year",
+  fault_message: "editor.entity.fault_message",
 };
+
+const ENTITY_HELPER_KEYS: Partial<Record<EntityKey, TranslationKey>> = {
+  electrical_energy_today: "editor.helper.energy_today",
+  thermal_energy_today: "editor.helper.energy_today",
+  electrical_energy_year: "editor.helper.energy_year",
+  thermal_energy_year: "editor.helper.energy_year",
+  fault_message: "editor.helper.fault_message",
+};
+
+const METRIC_LABEL_KEYS: Record<MetricId, TranslationKey> = {
+  operation_mode: "metric.operation_mode",
+  electrical_power: "metric.electrical_power",
+  thermal_power: "metric.thermal_power",
+  cop: "metric.cop",
+  cop_today: "metric.cop_today",
+  spf: "metric.spf",
+  flow_rate: "metric.flow_rate",
+  system_pressure: "metric.system_pressure",
+  heating_target_temperature: "metric.heating_target_temperature",
+  compressor_modulation: "metric.compressor_modulation",
+  compressor_frequency: "metric.compressor_frequency",
+  fan_speed: "metric.fan_speed",
+  outdoor_temperature: "metric.outdoor_temperature",
+};
+
+const ACTION_KEYS = ["tap_action", "hold_action"] as const;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function assertAction(value: unknown, path: string): void {
+  if (value === undefined) return;
+  if (!isRecord(value) || typeof value.action !== "string") {
+    throw new Error(`'${path}' must be an action object such as { action: more-info }.`);
+  }
+}
 
 const NUMERIC_ENTITY_DOMAINS = [
   "sensor",
@@ -249,7 +315,12 @@ function assertConfig(config: unknown): asserts config is WolfHeatPumpFlowCardCo
     }
   }
 
-  for (const key of ["animations", "temperature_coloring", "show_legend"] as const) {
+  for (const key of [
+    "animations",
+    "temperature_coloring",
+    "show_legend",
+    "show_fullscreen_button",
+  ] as const) {
     const value = candidate[key];
     if (value !== undefined && typeof value !== "boolean") {
       throw new Error(`'${key}' must be a boolean.`);
@@ -273,6 +344,27 @@ function assertConfig(config: unknown): asserts config is WolfHeatPumpFlowCardCo
       (typeof value !== "number" || !Number.isFinite(value) || value < 0)
     ) {
       throw new Error(`'${key}' must be a non-negative number.`);
+    }
+  }
+
+  const hidden = candidate.hidden_metrics;
+  if (hidden !== undefined) {
+    if (!Array.isArray(hidden)) throw new Error("'hidden_metrics' must be a list of tile names.");
+    for (const id of hidden) {
+      if (!(METRIC_IDS as readonly unknown[]).includes(id)) {
+        throw new Error(`'hidden_metrics' contains unknown tile '${String(id)}'.`);
+      }
+    }
+  }
+
+  for (const key of ACTION_KEYS) assertAction(candidate[key], key);
+  const actions = candidate.actions;
+  if (actions !== undefined) {
+    if (!isRecord(actions)) throw new Error("'actions' must map entity roles to actions.");
+    for (const [role, entry] of Object.entries(actions)) {
+      if (!isEntityKey(role)) throw new Error(`'actions.${role}' is not a supported entity role.`);
+      if (!isRecord(entry)) throw new Error(`'actions.${role}' must be an object.`);
+      for (const key of ACTION_KEYS) assertAction(entry[key], `actions.${role}.${key}`);
     }
   }
 
@@ -336,6 +428,17 @@ export function createConfigForm(language = currentLanguage()): ConfigFormDescri
     },
     {
       type: "expandable",
+      name: "interactions",
+      title: t("editor.interactions"),
+      icon: "mdi:gesture-tap",
+      flatten: true,
+      schema: [
+        { name: "tap_action", selector: { ui_action: { default_action: "more-info" } } },
+        { name: "hold_action", selector: { ui_action: { default_action: "none" } } },
+      ],
+    },
+    {
+      type: "expandable",
       name: "display",
       title: t("editor.display"),
       icon: "mdi:palette-outline",
@@ -353,6 +456,11 @@ export function createConfigForm(language = currentLanguage()): ConfigFormDescri
         },
         {
           name: "show_legend",
+          default: true,
+          selector: { boolean: {} },
+        },
+        {
+          name: "show_fullscreen_button",
           default: true,
           selector: { boolean: {} },
         },
@@ -403,6 +511,16 @@ export function createConfigForm(language = currentLanguage()): ConfigFormDescri
             },
           },
         },
+        {
+          name: "hidden_metrics",
+          selector: {
+            select: {
+              mode: "dropdown",
+              multiple: true,
+              options: METRIC_IDS.map((id) => ({ value: id, label: t(METRIC_LABEL_KEYS[id]) })),
+            },
+          },
+        },
       ],
     },
   ];
@@ -413,9 +531,13 @@ export function createConfigForm(language = currentLanguage()): ConfigFormDescri
     animations: "editor.animations",
     temperature_coloring: "editor.temperature_coloring",
     show_legend: "editor.show_legend",
+    show_fullscreen_button: "editor.show_fullscreen_button",
     label_mode: "editor.label_mode",
     layout: "editor.layout",
     flow_rate_threshold: "editor.flow_rate_threshold",
+    hidden_metrics: "editor.hidden_metrics",
+    tap_action: "editor.tap_action",
+    hold_action: "editor.hold_action",
     system_pressure_critical_low: "editor.system_pressure_critical_low",
     system_pressure_warning_low: "editor.system_pressure_warning_low",
     system_pressure_warning_high: "editor.system_pressure_warning_high",
@@ -436,9 +558,17 @@ export function createConfigForm(language = currentLanguage()): ConfigFormDescri
       if (isPressureLimitKey(field.name)) {
         return t("editor.helper.pressure_limits");
       }
+      if (field.name === "hidden_metrics") {
+        return t("editor.helper.hidden_metrics");
+      }
+      if (field.name === "tap_action" || field.name === "hold_action") {
+        return t("editor.helper.actions");
+      }
       if (!isEntityKey(field.name)) {
         return undefined;
       }
+      const specific = ENTITY_HELPER_KEYS[field.name];
+      if (specific) return t(specific);
 
       return t(
         STATUS_ENTITY_KEYS.has(field.name) ? "editor.helper.status" : "editor.helper.optional",

@@ -132,6 +132,35 @@ describe("screen to diagram mapping", () => {
   });
 });
 
+describe("exact hits", () => {
+  const flowMeter: HitTarget = {
+    key: "flowRate",
+    label: "Durchfluss",
+    container: false,
+    shapes: [{ kind: "circle", cx: 430, cy: 338, r: 22 }],
+  };
+  const reading: HitTarget = {
+    key: "heatPumpSupplyTemperature",
+    label: "Kessel/Vorlauf",
+    container: false,
+    shapes: [{ kind: "circle", cx: 430, cy: 360, r: 10 }],
+    exact: [{ kind: "circle", cx: 430, cy: 360, r: 10 }],
+  };
+
+  it("lets a tap on a part's own dot beat a neighbour's overlapping ring", () => {
+    expect(resolveTouchTarget({ x: 430, y: 358 }, [flowMeter, reading], 1.2)).toMatchObject({
+      kind: "target",
+      target: { key: "heatPumpSupplyTemperature" },
+    });
+  });
+
+  it("still asks when the finger is only near both parts", () => {
+    expect(resolveTouchTarget({ x: 445, y: 352 }, [flowMeter, reading], 0.4)).toMatchObject({
+      kind: "ambiguous",
+    });
+  });
+});
+
 describe("collectDiagramHitTargets", () => {
   it("reads keys, labels and focus-ring geometry from the rendered diagram", () => {
     const host = document.createElement("div");
@@ -202,6 +231,7 @@ describe("collectDiagramHitTargets", () => {
       { kind: "rect", x: 313, y: 341, width: 102, height: 15 },
       { kind: "rect", x: 345, y: 362, width: 70, height: 21 },
     ]);
+    expect(sensor?.exact).toEqual(sensor?.shapes);
     // Parts without a dot keep their ring and gain their label.
     expect(flow?.shapes).toEqual([
       { kind: "circle", cx: 430, cy: 338, r: 22 },
