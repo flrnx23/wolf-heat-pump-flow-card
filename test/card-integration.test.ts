@@ -43,6 +43,24 @@ async function mountCard(
   return card;
 }
 
+/** Make the diagram report a phone-like screen scale (happy-dom has no layout). */
+function stubScreenMatrix(card: WolfHeatPumpFlowCard, scale = 0.4): SVGSVGElement {
+  const svg = card.shadowRoot?.querySelector<SVGSVGElement>("svg.flow-diagram");
+  if (!svg) throw new Error("diagram missing");
+  Object.defineProperty(svg, "getScreenCTM", {
+    configurable: true,
+    value: () => ({ a: scale, b: 0, c: 0, d: scale, e: 0, f: 0 }),
+  });
+  return svg;
+}
+
+/** A finger tap at diagram coordinates, delivered to `target`. */
+function touchTap(target: Element, x: number, y: number, scale = 0.4): void {
+  const init = { bubbles: true, composed: true, clientX: x * scale, clientY: y * scale };
+  target.dispatchEvent(new PointerEvent("pointerdown", { ...init, pointerType: "touch" }));
+  target.dispatchEvent(new MouseEvent("click", init));
+}
+
 beforeAll(async () => {
   window.customCards = [];
   const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
@@ -494,7 +512,7 @@ describe("custom card rendering and interaction", () => {
     expect(returnValue?.getAttribute("text-anchor")).toBe("start");
   });
 
-  it("shows the optional hot-water target beneath the tank reading", async () => {
+  it("shows the optional hot-water target in the tank, clear of the tank reading", async () => {
     const card = await mountCard(
       {
         type: WOLF_CARD_TYPE,
@@ -518,7 +536,17 @@ describe("custom card rendering and interaction", () => {
     const target = card.shadowRoot?.querySelector('[data-value-key="dhwTargetTemperature"]');
     expect(target?.textContent).toMatch(/Soll|Target/);
     expect(target?.textContent).toContain("53 °C");
-    expect(target?.querySelector(".sensor-target")?.getAttribute("y")).toBe("428");
+    expect(target?.querySelector(".sensor-target")?.getAttribute("y")).toBe("541");
+    // The chip sits below the coil: the tank's centre and the tank reading stay
+    // free, so tapping the middle of the tank opens the tank temperature.
+    const ring = target?.querySelector(".focus-ring");
+    expect(Number(ring?.getAttribute("y"))).toBeGreaterThan(515);
+    const reading = card.shadowRoot?.querySelector(
+      '.sensor-reading[data-value-key="dhwTemperature"] .focus-ring',
+    );
+    const readingBottom =
+      Number(reading?.getAttribute("y")) + Number(reading?.getAttribute("height"));
+    expect(readingBottom).toBeLessThan(Number(ring?.getAttribute("y")));
     expect(card.shadowRoot?.querySelector(".metrics-grid")).toBeNull();
   });
 
@@ -709,6 +737,323 @@ describe("custom card rendering and interaction", () => {
     expect(events[0]?.detail).toEqual({ entityId: "sensor.demo_compressor" });
     expect(events[0]?.bubbles).toBe(true);
     expect(events[0]?.composed).toBe(true);
+  });
+
+  it("resolves a touch tap to the nearest part instead of the pipe under the finger", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: {
+          fan: "sensor.demo_fan",
+          heat_pump_return_temperature: "sensor.demo_return",
+        },
+      },
+      hass({
+        "sensor.demo_fan": { state: "on", attributes: {} },
+        "sensor.demo_return": { state: "31", attributes: { unit_of_measurement: "°C" } },
+      }),
+    );
+    stubScreenMatrix(card);
+    const events: CustomEvent<{ entityId: string }>[] = [];
+    card.addEventListener("hass-more-info", (event) => {
+      events.push(event as CustomEvent<{ entityId: string }>);
+    });
+
+    // The finger lands on the return pipe's hit band, one unit beside the fan.
+    const pipe = card.shadowRoot?.querySelector('[data-segment="hp-return"] .pipe-hit');
+    expect(pipe).not.toBeNull();
+    touchTap(pipe as Element, 470, 122);
+
+    expect(events.map((event) => event.detail.entityId)).toEqual(["sensor.demo_fan"]);
+    expect(card.shadowRoot?.querySelector("g.fan")?.classList.contains("is-touch-hit")).toBe(true);
+  });
+
+  it("asks which part was meant when a touch is ambiguous", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: {
+          flow_rate: "sensor.demo_flow",
+          heat_pump_supply_temperature: "sensor.demo_supply",
+        },
+      },
+      hass({
+        "sensor.demo_flow": { state: "12.9", attributes: { unit_of_measurement: "L/min" } },
+        "sensor.demo_supply": { state: "36.4", attributes: { unit_of_measurement: "°C" } },
+      }),
+    );
+    const svg = stubScreenMatrix(card);
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+
+    // Between the flow meter and the boiler/supply reading.
+    touchTap(svg, 430, 345);
+    await card.updateComplete;
+
+    expect(listener).not.toHaveBeenCalled();
+    const chooser = card.shadowRoot?.querySelector(".touch-chooser");
+    expect(chooser?.getAttribute("role")).toBe("dialog");
+    const options = Array.from(
+      card.shadowRoot?.querySelectorAll<HTMLButtonElement>(".touch-chooser__option") ?? [],
+    );
+    expect(options.map((option) => option.dataset.choiceKey).sort()).toEqual([
+      "flowRate",
+      "heatPumpSupplyTemperature",
+    ]);
+    const flow = options.find((option) => option.dataset.choiceKey === "flowRate");
+    expect(flow?.querySelector(".touch-chooser__value")?.textContent).toContain("12.9");
+
+    flow?.click();
+    await card.updateComplete;
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({ entityId: "sensor.demo_flow" });
+    expect(card.shadowRoot?.querySelector(".touch-chooser")).toBeNull();
+
+    touchTap(svg, 430, 345);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".touch-chooser")).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector(".touch-chooser")).toBeNull();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("intercepts only touch clicks, by pointer type or a just-seen touch", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: {
+          fan: "sensor.demo_fan",
+          heat_pump_return_temperature: "sensor.demo_return",
+        },
+      },
+      hass({
+        "sensor.demo_fan": { state: "on", attributes: {} },
+        "sensor.demo_return": { state: "31", attributes: { unit_of_measurement: "°C" } },
+      }),
+    );
+    stubScreenMatrix(card);
+    const opened: string[] = [];
+    card.addEventListener("hass-more-info", (event) => {
+      opened.push((event as CustomEvent<{ entityId: string }>).detail.entityId);
+    });
+    const pipe = card.shadowRoot?.querySelector('[data-segment="hp-return"] .pipe-hit');
+    if (!pipe) throw new Error("pipe missing");
+    const init = { bubbles: true, composed: true, clientX: 470 * 0.4, clientY: 122 * 0.4 };
+    const clickAs = (pointerType: string): void => {
+      pipe.dispatchEvent(new PointerEvent("click", { ...init, pointerType }));
+    };
+
+    // Mouse, pen and non-pointer clicks keep the pipe's own handler.
+    clickAs("mouse");
+    clickAs("pen");
+    pipe.dispatchEvent(new PointerEvent("pointerdown", { ...init, pointerType: "touch" }));
+    clickAs("");
+    expect(opened).toEqual(["sensor.demo_return", "sensor.demo_return", "sensor.demo_return"]);
+
+    opened.length = 0;
+    clickAs("touch");
+    expect(opened).toEqual(["sensor.demo_fan"]);
+
+    // Without a pointer type, only a click right after a touch counts as a tap.
+    opened.length = 0;
+    const down = new PointerEvent("pointerdown", { ...init, pointerType: "touch" });
+    pipe.dispatchEvent(down);
+    const late = new MouseEvent("click", init);
+    Object.defineProperty(late, "timeStamp", { value: down.timeStamp + 1500 });
+    pipe.dispatchEvent(late);
+    expect(opened).toEqual(["sensor.demo_return"]);
+
+    // The confirmation ring does not survive the card being detached.
+    const fan = card.shadowRoot?.querySelector("g.fan");
+    expect(fan?.classList.contains("is-touch-hit")).toBe(true);
+    card.remove();
+    expect(fan?.classList.contains("is-touch-hit")).toBe(false);
+  });
+
+  it("lets a touch that finds no part reach the element under the finger", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: { heating_return_temperature: "sensor.demo_heating_return" },
+      },
+      hass({ "sensor.demo_heating_return": { state: "unavailable", attributes: {} } }),
+    );
+    stubScreenMatrix(card);
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+    expect(
+      card.shadowRoot?.querySelector('[data-value-key="heatingReturnTemperature"]'),
+    ).toBeNull();
+
+    const pipe = card.shadowRoot?.querySelector('[data-segment="heating-return"] .pipe-hit');
+    if (!pipe) throw new Error("pipe missing");
+    touchTap(pipe, 830, 470);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({
+      entityId: "sensor.demo_heating_return",
+    });
+  });
+
+  it("dismisses the chooser without opening a part and hands focus back", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: {
+          fan: "sensor.demo_fan",
+          flow_rate: "sensor.demo_flow",
+          heat_pump_supply_temperature: "sensor.demo_supply",
+        },
+      },
+      hass({
+        "sensor.demo_fan": { state: "on", attributes: {} },
+        "sensor.demo_flow": { state: "12.9", attributes: { unit_of_measurement: "L/min" } },
+        "sensor.demo_supply": { state: "36.4", attributes: { unit_of_measurement: "°C" } },
+      }),
+    );
+    const svg = stubScreenMatrix(card);
+    const root = card.shadowRoot;
+    const listener = vi.fn();
+    card.addEventListener("hass-more-info", listener);
+    const openChooser = async (): Promise<void> => {
+      touchTap(svg, 430, 345);
+      await card.updateComplete;
+      expect(root?.querySelector(".touch-chooser")).not.toBeNull();
+    };
+
+    await openChooser();
+    expect(root?.activeElement).toBe(root?.querySelector(".touch-chooser__option"));
+
+    // Tapping the fan only closes the chooser; the next tap opens the fan.
+    touchTap(svg, 470, 122);
+    await card.updateComplete;
+    expect(root?.querySelector(".touch-chooser")).toBeNull();
+    expect(listener).not.toHaveBeenCalled();
+    touchTap(svg, 470, 122);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    // A touch elsewhere on the page closes it as well.
+    await openChooser();
+    document.body.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, composed: true, pointerType: "touch" }),
+    );
+    await card.updateComplete;
+    expect(root?.querySelector(".touch-chooser")).toBeNull();
+
+    // Escape returns focus to the closest candidate instead of the page.
+    await openChooser();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await card.updateComplete;
+    expect(root?.querySelector(".touch-chooser")).toBeNull();
+    expect(["flowRate", "heatPumpSupplyTemperature"]).toContain(
+      (root?.activeElement as Element | null | undefined)?.getAttribute("data-hit-key"),
+    );
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the chooser inside a card too short to place it beside the finger", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: {
+          flow_rate: "sensor.demo_flow",
+          heat_pump_supply_temperature: "sensor.demo_supply",
+        },
+      },
+      hass({
+        "sensor.demo_flow": { state: "12.9", attributes: { unit_of_measurement: "L/min" } },
+        "sensor.demo_supply": { state: "36.4", attributes: { unit_of_measurement: "°C" } },
+      }),
+    );
+    const svg = stubScreenMatrix(card);
+    const shell = card.shadowRoot?.querySelector(".card-shell");
+    if (!shell) throw new Error("shell missing");
+    let height = 200;
+    Object.defineProperty(shell, "getBoundingClientRect", {
+      value: () => new DOMRect(0, 0, 360, height),
+    });
+    const chooserStyle = async (): Promise<string> => {
+      touchTap(svg, 430, 345);
+      await card.updateComplete;
+      const style = card.shadowRoot?.querySelector(".touch-chooser")?.getAttribute("style") ?? "";
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await card.updateComplete;
+      return style;
+    };
+
+    // Two entries need 136 px; the tap at y=138 leaves too little room on
+    // either side, so the chooser is pulled up until its bottom fits.
+    const fitted = await chooserStyle();
+    expect(fitted).toContain("top:56px;");
+    expect(fitted).not.toContain("max-height");
+
+    // A card shorter than the chooser gets a scrolling chooser.
+    height = 120;
+    const scrolling = await chooserStyle();
+    expect(scrolling).toContain("top:8px;");
+    expect(scrolling).toContain("max-height:104px;");
+  });
+
+  it("keeps small hydraulic parts above the readings that surround them", async () => {
+    const card = await mountCard(
+      {
+        type: WOLF_CARD_TYPE,
+        entities: {
+          heat_pump_supply_temperature: "sensor.demo_supply",
+          heating_supply_temperature: "sensor.demo_heating_supply",
+        },
+      },
+      hass({
+        "sensor.demo_supply": { state: "36.4", attributes: { unit_of_measurement: "°C" } },
+        "sensor.demo_heating_supply": {
+          state: "35.6",
+          attributes: { unit_of_measurement: "°C" },
+        },
+      }),
+    );
+    const root = card.shadowRoot;
+    const reading = root?.querySelector(
+      '.sensor-reading[data-value-key="heatPumpSupplyTemperature"]',
+    );
+    const heatingReading = root?.querySelector(
+      '.sensor-reading[data-value-key="heatingSupplyTemperature"]',
+    );
+    const follows = (a: Element | null | undefined, b: Element | null | undefined): boolean =>
+      Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    expect(follows(reading, root?.querySelector("g.flow-meter"))).toBe(true);
+    expect(follows(reading, root?.querySelector("g.valve"))).toBe(true);
+    expect(follows(reading, root?.querySelector("g.heater"))).toBe(true);
+    expect(follows(heatingReading, root?.querySelectorAll("g.pump")[1])).toBe(true);
+    expect(follows(root?.querySelector(".hydraulic-pipes"), reading)).toBe(true);
+  });
+
+  it("sizes the diagram for touch screens and narrow cards", () => {
+    const css = String(CardClass.styles);
+    // Pipe taps are redundant with the readings and are disabled on touch.
+    expect(css).toMatch(
+      /@media \(pointer: coarse\) \{\s*\.pipe-segment\.is-clickable \.pipe-hit \{\s*pointer-events: none;/,
+    );
+    // Narrow rules follow the card width, not the viewport.
+    expect(css).toContain("container: wolf-card / inline-size");
+    expect(css).toMatch(/@container wolf-card \(max-width: 600px\)/);
+    expect(css).toContain("contain-intrinsic-inline-size");
+    expect(css).not.toMatch(/@media \(max-width: 520px\)/);
+    // "both" keeps its codes in regular dashboard columns; only phones drop them.
+    expect(css).toMatch(
+      /@container wolf-card \(max-width: 420px\) \{\s*\.label-code:not\(\.label-code--only\) \{\s*display: none;/,
+    );
+    // No empty letterbox bands and no height cap on short touch (landscape) screens.
+    expect(css).not.toMatch(/min-height: (260|300|360)px/);
+    expect(css).toMatch(
+      /@media \(min-height: 600px\), \(pointer: fine\) \{\s*\.flow-diagram \{\s*max-height/,
+    );
+    // Hover styling of the tiles only for real pointers; touch gets :active.
+    expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\s*button\.metric:hover/);
+    expect(css).toContain("button.metric:active");
+    expect(css).toMatch(/\.tank-coil,\s*\.flow-legend \{\s*pointer-events: none;/);
   });
 
   it("renders reversed arrows and tank-coil flow for negative hot-water flow", async () => {

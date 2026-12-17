@@ -13,6 +13,13 @@ import {
 import { resolveCardState } from "./state-resolver";
 import { cardStyles } from "./styles";
 import {
+  clientToDiagram,
+  collectDiagramHitTargets,
+  pixelsPerUnit,
+  resolveTouchTarget,
+  type DiagramHitTarget,
+} from "./touch-targeting";
+import {
   WOLF_CARD_TAG,
   WOLF_CARD_TYPE,
   type EntityKey,
@@ -101,6 +108,54 @@ const METRICS: ReadonlyArray<{
   },
 ];
 
+/** A click that follows a touch pointerdown within this window counts as a tap. */
+const TOUCH_CLICK_WINDOW_MS = 1000;
+/** How long the resolved part keeps its confirmation ring after a tap. */
+const TOUCH_HIT_FLASH_MS = 450;
+/** Rough chooser height per entry plus its title, used to place it above or below. */
+const CHOOSER_TITLE_HEIGHT = 40;
+const CHOOSER_ENTRY_HEIGHT = 48;
+const CHOOSER_MAX_WIDTH = 280;
+const CHOOSER_EDGE = 8;
+const CHOOSER_GAP = 12;
+
+interface TouchChooserEntry {
+  key: string;
+  name: string;
+  value?: string;
+}
+
+interface TouchChooserState {
+  left: number;
+  width: number;
+  top?: number;
+  bottom?: number;
+  /** Set when the card is too short for the chooser; it then scrolls. */
+  maxHeight?: number;
+  entries: TouchChooserEntry[];
+  /** The closest part, which gets focus back when Escape closes the chooser. */
+  returnFocus?: Element;
+}
+
+/** Split an accessible label such as `Durchfluss: 12.9 L/min; normal`. */
+function chooserEntry(target: DiagramHitTarget): TouchChooserEntry {
+  const separator = target.label.indexOf(": ");
+  if (separator < 0) return { key: target.key, name: target.label };
+  const value = target.label
+    .slice(separator + 2)
+    .split(";")[0]
+    ?.trim();
+  return {
+    key: target.key,
+    name: target.label.slice(0, separator),
+    ...(value ? { value } : {}),
+  };
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
 type HassWithLocale = HomeAssistantLike & {
   language?: string;
   locale?: { language?: string };
@@ -130,8 +185,67 @@ export class WolfHeatPumpFlowCard extends LitElement {
   @state()
   private contextStates?: HomeAssistantLike["states"];
 
+  @state()
+  private touchChooser?: TouchChooserState;
+
   private visibilityObserver?: IntersectionObserver;
   private contextUnsubscribe?: () => void;
+  private lastPointer?: { type: string; time: number };
+  private touchHitTimer?: ReturnType<typeof setTimeout>;
+  private chooserListenersActive = false;
+  /** The pointerdown that closed the chooser; its click must not open a part. */
+  private dismissPointer?: Event;
+  private suppressNextDiagramClick = false;
+
+  /**
+   * Both listeners run in the capture phase on the diagram frame, so a touch tap
+   * is resolved before any SVG part's own click handler sees it.
+   */
+  private readonly diagramPointerDown = {
+    capture: true,
+    handleEvent: (event: PointerEvent): void => {
+      this.lastPointer = { type: event.pointerType, time: event.timeStamp };
+      this.suppressNextDiagramClick = event === this.dismissPointer;
+      this.dismissPointer = undefined;
+    },
+  };
+
+  private readonly diagramClick = {
+    capture: true,
+    handleEvent: (event: MouseEvent): void => {
+      if (this.suppressNextDiagramClick) {
+        // This tap only closed the chooser.
+        this.suppressNextDiagramClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      this.handleDiagramClick(event);
+    },
+  };
+
+  private readonly handleOutsidePointer = (event: Event): void => {
+    const chooser = this.renderRoot.querySelector(".touch-chooser");
+    if (chooser && event.composedPath().includes(chooser)) return;
+    this.dismissPointer = event;
+    this.touchChooser = undefined;
+  };
+
+  private readonly handleChooserKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape" || !this.touchChooser) return;
+    const returnFocus = this.touchChooser.returnFocus;
+    this.touchChooser = undefined;
+    if (returnFocus instanceof HTMLElement || returnFocus instanceof SVGElement) {
+      returnFocus.focus({ preventScroll: true });
+    }
+  };
+
+  private readonly handleChooserFocusOut = (event: FocusEvent): void => {
+    const next = event.relatedTarget;
+    const chooser = event.currentTarget;
+    if (!(next instanceof Node) || !(chooser instanceof Node)) return;
+    if (!chooser.contains(next)) this.touchChooser = undefined;
+  };
 
   private readonly handleVisibilityChange = (): void => {
     this.documentHidden = document.hidden;
@@ -166,6 +280,8 @@ export class WolfHeatPumpFlowCard extends LitElement {
     if (config.type !== undefined && config.type !== WOLF_CARD_TYPE) {
       throw new Error(`Card type must be ${WOLF_CARD_TYPE}.`);
     }
+
+    this.touchChooser = undefined;
 
     // Home Assistant freezes Lovelace config objects. Keep an immutable copy and
     // never write into the object owned by the dashboard editor.
@@ -225,7 +341,22 @@ export class WolfHeatPumpFlowCard extends LitElement {
     }
   }
 
+  protected override updated(changedProperties: PropertyValues): void {
+    if (!changedProperties.has("touchChooser")) return;
+    this.syncChooserListeners(Boolean(this.touchChooser));
+    if (this.touchChooser && !changedProperties.get("touchChooser")) {
+      this.renderRoot
+        .querySelector<HTMLButtonElement>(".touch-chooser__option")
+        ?.focus({ preventScroll: true });
+    }
+  }
+
   public override disconnectedCallback(): void {
+    this.syncChooserListeners(false);
+    this.touchChooser = undefined;
+    this.dismissPointer = undefined;
+    this.suppressNextDiagramClick = false;
+    this.clearTouchHit();
     document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     this.visibilityObserver?.disconnect();
     this.visibilityObserver = undefined;
@@ -270,6 +401,154 @@ export class WolfHeatPumpFlowCard extends LitElement {
       }),
     );
   };
+
+  private syncChooserListeners(active: boolean): void {
+    if (active === this.chooserListenersActive) return;
+    this.chooserListenersActive = active;
+    if (active) {
+      document.addEventListener("pointerdown", this.handleOutsidePointer, true);
+      document.addEventListener("keydown", this.handleChooserKeydown);
+    } else {
+      document.removeEventListener("pointerdown", this.handleOutsidePointer, true);
+      document.removeEventListener("keydown", this.handleChooserKeydown);
+    }
+  }
+
+  private isTouchClick(event: MouseEvent): boolean {
+    const pointerType = (event as Partial<PointerEvent>).pointerType;
+    // An empty pointerType marks a click no pointer produced (keyboard,
+    // assistive technology); only a missing one falls back to the pointerdown.
+    if (pointerType !== undefined) return pointerType === "touch";
+    const last = this.lastPointer;
+    return last?.type === "touch" && event.timeStamp - last.time < TOUCH_CLICK_WINDOW_MS;
+  }
+
+  /**
+   * Resolve a touch tap on the scaled diagram by distance instead of the exact
+   * element under the finger; see touch-targeting.ts. Mouse clicks and keyboard
+   * activation keep the regular per-element handlers.
+   */
+  private handleDiagramClick(event: MouseEvent): void {
+    if (!this.isTouchClick(event)) return;
+    const svg = this.renderRoot.querySelector<SVGSVGElement>("svg.flow-diagram");
+    const matrix = svg && typeof svg.getScreenCTM === "function" ? svg.getScreenCTM() : null;
+    if (!svg || !matrix) return;
+
+    const point = clientToDiagram(matrix, event.clientX, event.clientY);
+    const result = resolveTouchTarget(point, collectDiagramHitTargets(svg), pixelsPerUnit(matrix));
+    if (result.kind === "none") {
+      // Nothing nearby: let the element under the finger handle the tap.
+      this.touchChooser = undefined;
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (result.kind === "target") {
+      this.touchChooser = undefined;
+      this.flashTouchHit(result.target.element);
+      this.moreInfoForKey(result.target.key);
+    } else {
+      this.openTouchChooser(event, result.candidates);
+    }
+  }
+
+  private flashTouchHit(element: Element): void {
+    this.clearTouchHit();
+    element.classList.add("is-touch-hit");
+    this.touchHitTimer = setTimeout(() => {
+      element.classList.remove("is-touch-hit");
+      this.touchHitTimer = undefined;
+    }, TOUCH_HIT_FLASH_MS);
+  }
+
+  private clearTouchHit(): void {
+    if (this.touchHitTimer !== undefined) clearTimeout(this.touchHitTimer);
+    this.touchHitTimer = undefined;
+    for (const previous of Array.from(this.renderRoot.querySelectorAll(".is-touch-hit"))) {
+      previous.classList.remove("is-touch-hit");
+    }
+  }
+
+  private openTouchChooser(event: MouseEvent, candidates: DiagramHitTarget[]): void {
+    const shell = this.renderRoot.querySelector<HTMLElement>(".card-shell");
+    if (!shell) return;
+    const bounds = shell.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    const width = Math.max(0, Math.min(CHOOSER_MAX_WIDTH, bounds.width - 2 * CHOOSER_EDGE));
+    const left = clampNumber(
+      x - width / 2,
+      CHOOSER_EDGE,
+      Math.max(CHOOSER_EDGE, bounds.width - width - CHOOSER_EDGE),
+    );
+    const height = CHOOSER_TITLE_HEIGHT + candidates.length * CHOOSER_ENTRY_HEIGHT;
+    const room = Math.max(0, bounds.height - 2 * CHOOSER_EDGE);
+    let vertical: Pick<TouchChooserState, "top" | "bottom" | "maxHeight">;
+    if (bounds.height - y - CHOOSER_GAP >= height) {
+      vertical = { top: y + CHOOSER_GAP };
+    } else if (y - CHOOSER_GAP >= height) {
+      vertical = { bottom: bounds.height - y + CHOOSER_GAP };
+    } else if (room >= height) {
+      // Fits neither beside the finger: keep it inside the card, which clips
+      // anything that overflows, and accept that it covers the tapped spot.
+      vertical = {
+        top: clampNumber(y - height / 2, CHOOSER_EDGE, bounds.height - height - CHOOSER_EDGE),
+      };
+    } else {
+      vertical = { top: CHOOSER_EDGE, maxHeight: room };
+    }
+    this.touchChooser = {
+      left,
+      width,
+      ...vertical,
+      entries: candidates.map(chooserEntry),
+      ...(candidates[0] ? { returnFocus: candidates[0].element } : {}),
+    };
+  }
+
+  private chooseTouchEntry(key: string): void {
+    this.touchChooser = undefined;
+    this.moreInfoForKey(key);
+  }
+
+  private renderTouchChooser(): TemplateResult | typeof nothing {
+    const chooser = this.touchChooser;
+    if (!chooser) return nothing;
+    const title = localize("touch.chooser_title", this.language);
+    const vertical =
+      chooser.top !== undefined ? `top:${chooser.top}px;` : `bottom:${chooser.bottom ?? 0}px;`;
+    const maxHeight =
+      chooser.maxHeight !== undefined ? `max-height:${chooser.maxHeight}px;overflow-y:auto;` : "";
+    return html`
+      <div
+        class="touch-chooser"
+        role="dialog"
+        aria-label=${title}
+        style=${`left:${chooser.left}px;width:${chooser.width}px;${vertical}${maxHeight}`}
+        @focusout=${this.handleChooserFocusOut}
+      >
+        <div class="touch-chooser__title">${title}</div>
+        ${chooser.entries.map(
+          (entry) => html`
+            <button
+              class="touch-chooser__option"
+              type="button"
+              data-choice-key=${entry.key}
+              @click=${(): void => this.chooseTouchEntry(entry.key)}
+            >
+              <span class="touch-chooser__name">${entry.name}</span>
+              ${
+                entry.value
+                  ? html`<span class="touch-chooser__value">${entry.value}</span>`
+                  : nothing
+              }
+            </button>
+          `,
+        )}
+      </div>
+    `;
+  }
 
   private isEntityClickable = (clickKey: string): boolean => {
     if (!this.config) return false;
@@ -418,7 +697,11 @@ export class WolfHeatPumpFlowCard extends LitElement {
               : nothing
           }
           <div class="flow-card-content">
-            <div class="flow-diagram-frame">
+            <div
+              class="flow-diagram-frame"
+              @pointerdown=${this.diagramPointerDown}
+              @click=${this.diagramClick}
+            >
               ${renderFlowDiagram({
                 state: resolvedState,
                 locale: this.language,
@@ -433,6 +716,7 @@ export class WolfHeatPumpFlowCard extends LitElement {
             </div>
             ${this.renderMetrics(resolvedState)}
           </div>
+          ${this.renderTouchChooser()}
         </article>
       </ha-card>
     `;

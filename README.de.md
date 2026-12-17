@@ -144,26 +144,26 @@ Statusrollen können aus `sensor`, `binary_sensor` oder `input_boolean` gewählt
 
 ## Konfigurationsoptionen
 
-| Option                          | Typ     | Standard                        | Bedeutung                                                          |
-| ------------------------------- | ------- | ------------------------------- | ------------------------------------------------------------------ |
-| `type`                          | String  | erforderlich                    | Muss `custom:wolf-heat-pump-flow-card` sein.                       |
-| `title`                         | String  | nicht gesetzt                   | Optionale Überschrift.                                             |
-| `language`                      | String  | Home-Assistant-/Browser-Sprache | `de` oder `en`; überschreibt die Sprache der Kartenbeschriftungen. |
-| `entities`                      | Objekt  | leer                            | Zuordnung der optionalen Entity-Rollen.                            |
-| `animations`                    | Boolean | `true`                          | Animiert aktive Leitungen und Komponenten.                         |
-| `temperature_coloring`          | Boolean | `false`                         | Aktiviert eine optionale temperaturabhängige Leitungsfärbung.      |
-| `show_legend`                   | Boolean | `true`                          | Zeigt die Legende für Vorlauf und Rücklauf.                        |
-| `label_mode`                    | String  | `friendly`                      | `technical`, `friendly`, `both` oder `hidden`.                     |
-| `layout`                        | String  | `auto`                          | `auto` oder `wide`; beide verwenden das breite Hydraulikschema.    |
-| `flow_rate_threshold`           | Zahl    | `0.1`                           | Mindestbetrag des Volumenstroms für eine gemessene Strömung.       |
-| `system_pressure_critical_low`  | Zahl    | nicht gesetzt                   | Kritische Untergrenze des Anlagendrucks in bar.                    |
-| `system_pressure_warning_low`   | Zahl    | nicht gesetzt                   | Untere Warnschwelle des Anlagendrucks in bar.                      |
-| `system_pressure_warning_high`  | Zahl    | nicht gesetzt                   | Obere Warnschwelle des Anlagendrucks in bar.                       |
-| `system_pressure_critical_high` | Zahl    | nicht gesetzt                   | Kritische Obergrenze des Anlagendrucks in bar.                     |
-| `state_mapping`                 | Objekt  | eingebautes Mapping             | Rohwerte für aktive und inaktive Binärzustände.                    |
-| `operation_mode_mapping`        | Objekt  | eingebautes Mapping             | Rohwerte für Betriebsarten.                                        |
-| `three_way_valve_mapping`       | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Warmwasser.                           |
-| `heating_cooling_valve_mapping` | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Kühlung.                              |
+| Option                          | Typ     | Standard                        | Bedeutung                                                                                                 |
+| ------------------------------- | ------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `type`                          | String  | erforderlich                    | Muss `custom:wolf-heat-pump-flow-card` sein.                                                              |
+| `title`                         | String  | nicht gesetzt                   | Optionale Überschrift.                                                                                    |
+| `language`                      | String  | Home-Assistant-/Browser-Sprache | `de` oder `en`; überschreibt die Sprache der Kartenbeschriftungen.                                        |
+| `entities`                      | Objekt  | leer                            | Zuordnung der optionalen Entity-Rollen.                                                                   |
+| `animations`                    | Boolean | `true`                          | Animiert aktive Leitungen und Komponenten.                                                                |
+| `temperature_coloring`          | Boolean | `false`                         | Aktiviert eine optionale temperaturabhängige Leitungsfärbung.                                             |
+| `show_legend`                   | Boolean | `true`                          | Zeigt die Legende für Vorlauf und Rücklauf.                                                               |
+| `label_mode`                    | String  | `friendly`                      | `technical`, `friendly`, `both` oder `hidden`. `both` zeigt die Kürzel nur bei Karten über 420 px Breite. |
+| `layout`                        | String  | `auto`                          | `auto` oder `wide`; beide verwenden das breite Hydraulikschema.                                           |
+| `flow_rate_threshold`           | Zahl    | `0.1`                           | Mindestbetrag des Volumenstroms für eine gemessene Strömung.                                              |
+| `system_pressure_critical_low`  | Zahl    | nicht gesetzt                   | Kritische Untergrenze des Anlagendrucks in bar.                                                           |
+| `system_pressure_warning_low`   | Zahl    | nicht gesetzt                   | Untere Warnschwelle des Anlagendrucks in bar.                                                             |
+| `system_pressure_warning_high`  | Zahl    | nicht gesetzt                   | Obere Warnschwelle des Anlagendrucks in bar.                                                              |
+| `system_pressure_critical_high` | Zahl    | nicht gesetzt                   | Kritische Obergrenze des Anlagendrucks in bar.                                                            |
+| `state_mapping`                 | Objekt  | eingebautes Mapping             | Rohwerte für aktive und inaktive Binärzustände.                                                           |
+| `operation_mode_mapping`        | Objekt  | eingebautes Mapping             | Rohwerte für Betriebsarten.                                                                               |
+| `three_way_valve_mapping`       | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Warmwasser.                                                                  |
+| `heating_cooling_valve_mapping` | Objekt  | eingebautes Mapping             | Rohwerte des Ventils Heizung/Kühlung.                                                                     |
 
 Die Option `language` beeinflusst ausschließlich die dargestellten Beschriftungen. Entity-IDs und Rohwerte der Integrationen bleiben davon unberührt.
 
@@ -176,6 +176,17 @@ Die Karte verwendet ausschließlich das breite Hydraulikschema. `layout: auto` s
 Die Breite der Karte wird vom Layout der Home-Assistant-Ansicht vorgegeben. Für eine eigene Ansicht mit nur dieser Karte kann der Ansichtstyp **Panel** gewählt werden; Home Assistant stellt die einzelne Karte dann über die gesamte verfügbare Breite dar. In einer **Abschnitte**-Ansicht lässt sich die Karte im Bearbeitungsmodus auf die volle Breite des Abschnitts ziehen. Eine Karte in einer schmalen **Masonry**-Spalte kann ihre Spaltengrenze dagegen nicht selbst überschreiten.
 
 Die Druckgrenzen sind vollständig optional. Sobald `system_pressure` und passende Grenzen konfiguriert sind, kennzeichnet die Karte Warnbereiche gelb und kritische Bereiche rot – sowohl im Hydraulikschema als auch im Messwertfeld. Die Reihenfolge muss `kritisch unten ≤ Warnung unten ≤ Warnung oben ≤ kritisch oben` einhalten. Geeignete Werte hängen von der konkreten Hydraulik und den Vorgaben des Fachbetriebs ab; die Werte im Beispiel sind keine allgemeine Empfehlung.
+
+### Smartphones und Home-Assistant-App
+
+Auf dem Smartphone erscheint das Schema mit weniger als der Hälfte seiner Desktop-Größe. Die Karte passt sich daran an:
+
+- **Tippen trifft das nächstgelegene Bauteil.** Eine Berührung öffnet das Bauteil, das dem Finger am nächsten liegt, auch wenn sie leicht danebenliegt. Liegen mehrere Bauteile etwa gleich nah, etwa in der Spalte des Hydraulikmoduls, fragt eine kurze Auswahl nach, welches gemeint war. Leitungen reagieren nicht auf Berührung; ihre Temperaturen öffnen sich über die Messwerte daneben.
+- **Größere Messwerte auf schmalen Karten.** Unter 600 px Kartenbreite werden Werte und Beschriftungen größer dargestellt. Unter 420 px (Smartphone-Breite) entfallen bei `label_mode: both` außerdem die zusätzlichen technischen Kürzel.
+- **Querformat.** Im Querformat nutzt das Schema die volle Kartenbreite und wird etwa doppelt so groß; das Dashboard wird dann gescrollt.
+- **Zoomen.** Home Assistant deaktiviert das Zoomen mit zwei Fingern. Die Companion-App bietet dafür in ihren Einstellungen die Option _Pinch to zoom_.
+
+Bedienung mit Maus und Tastatur bleibt unverändert.
 
 ## Unterstützte Entity-Rollen
 

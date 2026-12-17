@@ -421,6 +421,8 @@ interface SensorOptions {
   key: ValueKey;
   align?: "start" | "middle" | "end";
   small?: boolean;
+  /** Little room around it: narrow cards keep its regular font size. */
+  tight?: boolean;
 }
 
 function renderSensor(
@@ -428,7 +430,7 @@ function renderSensor(
   args: FlowDiagramArgs,
   labels: Labels,
 ): TemplateResult | typeof nothing {
-  const { x, y, code, label, key, small = false } = options;
+  const { x, y, code, label, key, small = false, tight = false } = options;
   const align = options.align ?? "start";
   const present = Boolean(args.state.values[key]);
   if (!present) return nothing;
@@ -439,8 +441,14 @@ function renderSensor(
 
   return svg`
     <g
-      class=${classes("diagram-component", clickable && "is-clickable")}
+      class=${classes(
+        "diagram-component",
+        "sensor-reading",
+        tight && "sensor-reading--tight",
+        clickable && "is-clickable",
+      )}
       data-value-key=${key}
+      data-hit-key=${clickable ? key : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${valueAria(args.state, key, label, labels)}
@@ -449,13 +457,13 @@ function renderSensor(
     >
       <rect
         class="focus-ring"
-        x=${x - (align === "end" ? 104 : 12)}
-        y=${y - 32}
-        width="116"
-        height="64"
+        x=${x - (align === "end" ? 120 : 12)}
+        y=${y - 34}
+        width=${align === "end" ? 132 : 116}
+        height="52"
         rx="10"
       ></rect>
-      <circle class="sensor-dot" cx=${x} cy=${y - 10} r="10"></circle>
+      <circle class="sensor-dot hit-core" cx=${x} cy=${y - 10} r="10"></circle>
       <rect class="sensor-mercury" x=${x - 1.5} y=${y - 16} width="3" height="11" rx="1.5"></rect>
       <circle class="sensor-mercury" cx=${x} cy=${y - 7} r="3.3"></circle>
       ${renderCompactLabel(labelX, y - 14, code, label, args, "sensor-code", align)}
@@ -480,14 +488,15 @@ function renderDhwTarget(args: FlowDiagramArgs, labels: Labels): TemplateResult 
     <g
       class=${classes("diagram-component", "dhw-target", clickable && "is-clickable")}
       data-value-key="dhwTargetTemperature"
+      data-hit-key=${clickable ? "dhwTargetTemperature" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.target}: ${value.display}`}
       @click=${clickable ? handler : nothing}
       @keydown=${clickable ? handler : nothing}
     >
-      <rect class="focus-ring" x="111" y="410" width="94" height="28" rx="8"></rect>
-      <text class="sensor-target" x="189" y="428" text-anchor="end">
+      <rect class="focus-ring" x="85" y="521" width="120" height="30" rx="10"></rect>
+      <text class="sensor-target" x="145" y="541" text-anchor="middle">
         <tspan class="sensor-target__label">${labels.target}</tspan>
         <tspan class="sensor-target__value"> ${value.display}</tspan>
       </text>
@@ -511,6 +520,7 @@ function renderFan(args: FlowDiagramArgs, labels: Labels, inferredActive: boolea
         clickable && "is-clickable",
       )}
       style=${`--fan-duration:${fanDuration(args.state).toFixed(2)}s`}
+      data-hit-key=${clickable ? "fan" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.fan}: ${binaryStatus(state, labels)}`}
@@ -545,6 +555,7 @@ function renderCompressor(args: FlowDiagramArgs, labels: Labels): TemplateResult
         state === undefined && "is-unknown",
         clickable && "is-clickable",
       )}
+      data-hit-key=${clickable ? "compressor" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.compressor}: ${binaryStatus(state, labels)}`}
@@ -582,6 +593,7 @@ function renderPump(
         active === undefined && "is-unknown",
         clickable && "is-clickable",
       )}
+      data-hit-key=${clickable ? entityKey : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${label}: ${binaryStatus(active, labels)}`}
@@ -617,13 +629,14 @@ function renderHeater(args: FlowDiagramArgs, labels: Labels): TemplateResult {
         state === undefined && "is-unknown",
         clickable && "is-clickable",
       )}
+      data-hit-key=${clickable ? "auxiliaryHeater" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.heater}: ${binaryStatus(state, labels)}`}
       @click=${clickable ? handler : nothing}
       @keydown=${clickable ? handler : nothing}
     >
-      <rect class="focus-ring" x="405" y="268" width="50" height="52" rx="9"></rect>
+      <rect class="focus-ring" x="405" y="266" width="50" height="50" rx="9"></rect>
       <rect class="heater-body" x="414" y="274" width="32" height="40" rx="7"></rect>
       <path class="heater-bolt" d="M 432 280 L 422 297 H 430 L 425 308 L 440 290 H 432 Z"></path>
       ${renderCompactLabel(454, 295, "DHK", labels.heater, args)}
@@ -659,6 +672,7 @@ function renderValve(args: FlowDiagramArgs, labels: Labels): TemplateResult {
         position === "unknown" && "is-unknown",
         clickable && "is-clickable",
       )}
+      data-hit-key=${clickable ? "diverterValve" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.diverterValve}: ${valvePositionLabel(args.state, labels)}`}
@@ -718,6 +732,7 @@ function renderSystemPressure(
       )}
       data-value-key="systemPressure"
       data-pressure-status=${status}
+      data-hit-key=${clickable ? "systemPressure" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.systemPressure}: ${pressure.display}; ${statusLabel}`}
@@ -750,6 +765,7 @@ function renderFlowMeter(args: FlowDiagramArgs, labels: Labels): TemplateResult 
   return svg`
     <g
       class=${classes("diagram-component", "flow-meter", clickable && "is-clickable")}
+      data-hit-key=${clickable ? "flowRate" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${
@@ -758,7 +774,7 @@ function renderFlowMeter(args: FlowDiagramArgs, labels: Labels): TemplateResult 
       @click=${clickable ? handler : nothing}
       @keydown=${clickable ? handler : nothing}
     >
-      <circle class="focus-ring" cx="430" cy="338" r="24"></circle>
+      <circle class="focus-ring" cx="430" cy="338" r="22"></circle>
       <circle class="junction" cx="430" cy="338" r="13"></circle>
       <path class="flow-meter__bars" d="M 430 327 V 349 M 424 330 V 346 M 436 330 V 346"></path>
       ${renderCompactLabel(450, 332, "DFL", labels.flowRate, args)}
@@ -781,7 +797,9 @@ function renderTank(args: FlowDiagramArgs, labels: Labels, duration: number): Te
   const clickable = isClickable(args, "dhwTemperature");
   return svg`
     <g
-      class=${classes("diagram-component", clickable && "is-clickable")}
+      class=${classes("diagram-component", "tank", clickable && "is-clickable")}
+      data-hit-key=${clickable ? "dhwTemperature" : nothing}
+      data-hit-container=${clickable ? "" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${valueAria(args.state, "dhwTemperature", labels.hotWater, labels)}
@@ -830,6 +848,8 @@ function renderEmitter(args: FlowDiagramArgs, labels: Labels, duration: number):
         active && "is-active",
         clickable && "is-clickable",
       )}
+      data-hit-key=${clickable ? "heatingSupplyTemperature" : nothing}
+      data-hit-container=${clickable ? "" : nothing}
       role=${clickable ? "button" : nothing}
       tabindex=${clickable ? "0" : nothing}
       aria-label=${`${labels.heatingCircuit}: ${active ? labels.active : labels.inactive}`}
@@ -1027,65 +1047,11 @@ function renderWideFlowDiagram(args: FlowDiagramArgs): TemplateResult {
         ).map((id) => renderPipe(id, args, labels, duration))}
       </g>
 
-      <!-- Outdoor unit -->
-      <g class="outdoor-unit" aria-label=${labels.outdoorUnit}>
-        ${renderHeading(372, 65, "WP", labels.outdoorUnit, args)}
-        ${renderFan(args, labels, inferredFanActive)}
-        <g class="heat-exchanger" aria-hidden="true">
-          <rect
-            class="component-panel--inner"
-            x="477"
-            y="92"
-            width="80"
-            height="62"
-            rx="8"
-          ></rect>
-          <path class="heat-exchanger-fin heat-exchanger-fin--hot" d="M 481 101 H 552"></path>
-          <path class="heat-exchanger-fin heat-exchanger-fin--hot" d="M 481 114 H 552"></path>
-          <path class="heat-exchanger-fin heat-exchanger-fin--cold" d="M 481 132 H 552"></path>
-          <path class="heat-exchanger-fin heat-exchanger-fin--cold" d="M 481 145 H 552"></path>
-        </g>
-        <g
-          class=${classes(
-            "outdoor-water",
-            "pipe--supply",
-            outdoorFlowActive && "is-active",
-            outdoorSupplySegment.direction === "reverse" && "direction--reverse",
-          )}
-          style=${`--flow-duration:${duration.toFixed(2)}s`}
-          aria-hidden="true"
-        >
-          <path class="outdoor-water__base" d=${OUTDOOR_SUPPLY_PATH}></path>
-          <path class="outdoor-water__flow" d=${OUTDOOR_SUPPLY_PATH}></path>
-        </g>
-        <g
-          class=${classes(
-            "outdoor-water",
-            "pipe--return",
-            outdoorFlowActive && "is-active",
-            outdoorReturnSegment.direction === "reverse" && "direction--reverse",
-          )}
-          style=${`--flow-duration:${duration.toFixed(2)}s`}
-          aria-hidden="true"
-        >
-          <path class="outdoor-water__base" d=${OUTDOOR_RETURN_PATH}></path>
-          <path class="outdoor-water__flow" d=${OUTDOOR_RETURN_PATH}></path>
-        </g>
-        ${renderCompressor(args, labels)}
-      </g>
-
-      <!-- Hydraulic module -->
-      <g aria-label=${labels.hydraulicModule}>
-        ${renderHeading(390, 263, "HM", labels.hydraulicModule, args)}
-        ${renderHeater(args, labels)}
-        ${renderFlowMeter(args, labels)}
-        ${renderValve(args, labels)}
-        ${renderPump(570, 430, "ZHP", labels.primaryPump, "primaryPump", state.primaryPumpActive, args, labels)}
-      </g>
-
-        ${renderPump(720, 430, "HKP", labels.heatingPump, "heatingCircuitPump", state.heatingCircuitPumpActive, args, labels)}
-
-      <!-- Readings are rendered last and stay readable above animated paths. -->
+      <!--
+        Readings sit above the pipes so they stay legible, but below the small
+        hydraulic parts: where a reading's generous hit area meets a pump, the
+        valve or the flow meter, the smaller part wins the click.
+      -->
       ${renderSensor(
         {
           x: 330,
@@ -1147,6 +1113,7 @@ function renderWideFlowDiagram(args: FlowDiagramArgs): TemplateResult {
           key: "systemTemperature",
           align: "start",
           small: true,
+          tight: true,
         },
         args,
         labels,
@@ -1178,6 +1145,64 @@ function renderWideFlowDiagram(args: FlowDiagramArgs): TemplateResult {
         args,
         labels,
       )}
+
+      <!-- Outdoor unit -->
+      <g class="outdoor-unit" aria-label=${labels.outdoorUnit}>
+        ${renderHeading(372, 65, "WP", labels.outdoorUnit, args)}
+        ${renderFan(args, labels, inferredFanActive)}
+        <g class="heat-exchanger" aria-hidden="true">
+          <rect
+            class="component-panel--inner"
+            x="477"
+            y="92"
+            width="80"
+            height="62"
+            rx="8"
+          ></rect>
+          <path class="heat-exchanger-fin heat-exchanger-fin--hot" d="M 481 101 H 552"></path>
+          <path class="heat-exchanger-fin heat-exchanger-fin--hot" d="M 481 114 H 552"></path>
+          <path class="heat-exchanger-fin heat-exchanger-fin--cold" d="M 481 132 H 552"></path>
+          <path class="heat-exchanger-fin heat-exchanger-fin--cold" d="M 481 145 H 552"></path>
+        </g>
+        <g
+          class=${classes(
+            "outdoor-water",
+            "pipe--supply",
+            outdoorFlowActive && "is-active",
+            outdoorSupplySegment.direction === "reverse" && "direction--reverse",
+          )}
+          style=${`--flow-duration:${duration.toFixed(2)}s`}
+          aria-hidden="true"
+        >
+          <path class="outdoor-water__base" d=${OUTDOOR_SUPPLY_PATH}></path>
+          <path class="outdoor-water__flow" d=${OUTDOOR_SUPPLY_PATH}></path>
+        </g>
+        <g
+          class=${classes(
+            "outdoor-water",
+            "pipe--return",
+            outdoorFlowActive && "is-active",
+            outdoorReturnSegment.direction === "reverse" && "direction--reverse",
+          )}
+          style=${`--flow-duration:${duration.toFixed(2)}s`}
+          aria-hidden="true"
+        >
+          <path class="outdoor-water__base" d=${OUTDOOR_RETURN_PATH}></path>
+          <path class="outdoor-water__flow" d=${OUTDOOR_RETURN_PATH}></path>
+        </g>
+        ${renderCompressor(args, labels)}
+      </g>
+
+      <!-- Hydraulic module -->
+      <g aria-label=${labels.hydraulicModule}>
+        ${renderHeading(390, 263, "HM", labels.hydraulicModule, args)}
+        ${renderHeater(args, labels)}
+        ${renderFlowMeter(args, labels)}
+        ${renderValve(args, labels)}
+        ${renderPump(570, 430, "ZHP", labels.primaryPump, "primaryPump", state.primaryPumpActive, args, labels)}
+      </g>
+
+      ${renderPump(720, 430, "HKP", labels.heatingPump, "heatingCircuitPump", state.heatingCircuitPumpActive, args, labels)}
 
       ${
         !args.showLegend || args.labelMode === "hidden"

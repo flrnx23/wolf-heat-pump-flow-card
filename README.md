@@ -144,26 +144,26 @@ Status roles can be selected from `sensor`, `binary_sensor`, or `input_boolean` 
 
 ## Configuration options
 
-| Option                          | Type    | Default                       | Description                                                         |
-| ------------------------------- | ------- | ----------------------------- | ------------------------------------------------------------------- |
-| `type`                          | String  | required                      | Must be `custom:wolf-heat-pump-flow-card`.                          |
-| `title`                         | String  | not set                       | Optional card title.                                                |
-| `language`                      | String  | Home Assistant/browser locale | `de` or `en`; overrides the language used for built-in card labels. |
-| `entities`                      | Object  | empty                         | Assigns entities to the optional entity roles.                      |
-| `animations`                    | Boolean | `true`                        | Animates active pipes and components.                               |
-| `temperature_coloring`          | Boolean | `false`                       | Enables optional temperature-based pipe coloring.                   |
-| `show_legend`                   | Boolean | `true`                        | Shows the supply and return legend.                                 |
-| `label_mode`                    | String  | `friendly`                    | `technical`, `friendly`, `both`, or `hidden`.                       |
-| `layout`                        | String  | `auto`                        | `auto` or `wide`; both use the wide hydraulic diagram.              |
-| `flow_rate_threshold`           | Number  | `0.1`                         | Minimum absolute flow rate considered measured flow.                |
-| `system_pressure_critical_low`  | Number  | not set                       | Critical lower system-pressure limit in bar.                        |
-| `system_pressure_warning_low`   | Number  | not set                       | Lower warning limit for system pressure in bar.                     |
-| `system_pressure_warning_high`  | Number  | not set                       | Upper warning limit for system pressure in bar.                     |
-| `system_pressure_critical_high` | Number  | not set                       | Critical upper system-pressure limit in bar.                        |
-| `state_mapping`                 | Object  | built-in mapping              | Raw values for active and inactive binary states.                   |
-| `operation_mode_mapping`        | Object  | built-in mapping              | Raw values for operating modes.                                     |
-| `three_way_valve_mapping`       | Object  | built-in mapping              | Raw values for the heating/domestic-hot-water diverter valve.       |
-| `heating_cooling_valve_mapping` | Object  | built-in mapping              | Raw values for the heating/cooling diverter valve.                  |
+| Option                          | Type    | Default                       | Description                                                                                           |
+| ------------------------------- | ------- | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `type`                          | String  | required                      | Must be `custom:wolf-heat-pump-flow-card`.                                                            |
+| `title`                         | String  | not set                       | Optional card title.                                                                                  |
+| `language`                      | String  | Home Assistant/browser locale | `de` or `en`; overrides the language used for built-in card labels.                                   |
+| `entities`                      | Object  | empty                         | Assigns entities to the optional entity roles.                                                        |
+| `animations`                    | Boolean | `true`                        | Animates active pipes and components.                                                                 |
+| `temperature_coloring`          | Boolean | `false`                       | Enables optional temperature-based pipe coloring.                                                     |
+| `show_legend`                   | Boolean | `true`                        | Shows the supply and return legend.                                                                   |
+| `label_mode`                    | String  | `friendly`                    | `technical`, `friendly`, `both`, or `hidden`. `both` shows the codes only on cards wider than 420 px. |
+| `layout`                        | String  | `auto`                        | `auto` or `wide`; both use the wide hydraulic diagram.                                                |
+| `flow_rate_threshold`           | Number  | `0.1`                         | Minimum absolute flow rate considered measured flow.                                                  |
+| `system_pressure_critical_low`  | Number  | not set                       | Critical lower system-pressure limit in bar.                                                          |
+| `system_pressure_warning_low`   | Number  | not set                       | Lower warning limit for system pressure in bar.                                                       |
+| `system_pressure_warning_high`  | Number  | not set                       | Upper warning limit for system pressure in bar.                                                       |
+| `system_pressure_critical_high` | Number  | not set                       | Critical upper system-pressure limit in bar.                                                          |
+| `state_mapping`                 | Object  | built-in mapping              | Raw values for active and inactive binary states.                                                     |
+| `operation_mode_mapping`        | Object  | built-in mapping              | Raw values for operating modes.                                                                       |
+| `three_way_valve_mapping`       | Object  | built-in mapping              | Raw values for the heating/domestic-hot-water diverter valve.                                         |
+| `heating_cooling_valve_mapping` | Object  | built-in mapping              | Raw values for the heating/cooling diverter valve.                                                    |
 
 The `language` option affects only the displayed labels. Entity IDs and raw values supplied by integrations remain unchanged.
 
@@ -176,6 +176,17 @@ The card now uses the wide hydraulic diagram exclusively. `layout: auto` scales 
 The card width is controlled by the Home Assistant view layout. For a dedicated view containing only this card, select the **Panel** view type; Home Assistant then renders the single card across the full available width. In a **Sections** view, resize the card to the full section width while editing the dashboard. A card inside a narrow **Masonry** column cannot extend beyond that column on its own.
 
 The pressure limits are entirely optional. Once `system_pressure` and suitable limits are configured, the card marks warning ranges in yellow and critical ranges in red, both in the hydraulic diagram and in the measurement panel. The limits must follow the order `critical low ≤ warning low ≤ warning high ≤ critical high`. Suitable values depend on the specific hydraulic system and the installer's requirements; the example values are not a general recommendation.
+
+### Phones and the Home Assistant app
+
+On a phone the diagram is drawn at well under half its desktop size. The card adapts to that:
+
+- **Taps go to the nearest part.** A touch opens the part closest to the finger, even when it lands slightly beside it. Where several parts are about equally close, for example in the hydraulic-module column, a short list asks which one was meant. Pipes do not react to touch; their temperatures open from the readings next to them.
+- **Larger readings on narrow cards.** Below a card width of 600 px, values and labels use larger fonts. Below 420 px (phone width), `label_mode: both` also drops the secondary technical codes.
+- **Landscape.** Turned sideways, the diagram uses the full card width and roughly doubles in size; the dashboard then scrolls.
+- **Zooming.** Home Assistant disables pinch-to-zoom. The Companion app offers a _Pinch to zoom_ option in its settings.
+
+Mouse and keyboard behaviour is unchanged.
 
 ## Supported entity roles
 

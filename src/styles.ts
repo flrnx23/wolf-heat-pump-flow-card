@@ -50,6 +50,13 @@ export const cardStyles = css`
   .card-shell {
     position: relative;
     min-width: 0;
+    /* Size rules follow the card's own width, not the screen: a card in a
+       narrow dashboard column on a desktop needs the same treatment as a phone. */
+    container: wolf-card / inline-size;
+    /* Inline-size containment ignores the content's width. Hosts that size the
+       card to its content (popups, inline-block wrappers) would otherwise
+       collapse it, so give it a sensible width to start from. */
+    contain-intrinsic-inline-size: 480px;
   }
 
   .card-header-row {
@@ -81,6 +88,7 @@ export const cardStyles = css`
     min-width: 0;
     overflow: hidden;
     border-radius: calc(var(--ha-card-border-radius, 12px) * 0.72);
+    -webkit-tap-highlight-color: transparent;
     background:
       radial-gradient(
         circle at 50% 21%,
@@ -98,8 +106,7 @@ export const cardStyles = css`
     display: block;
     width: 100%;
     height: auto;
-    min-height: 300px;
-    max-height: min(76vh, 760px);
+    aspect-ratio: 930 / 720;
     overflow: visible;
     color: var(--wolf-text-color);
     font-family: var(--ha-card-font-family, var(--paper-font-body1_-_font-family, sans-serif));
@@ -128,11 +135,23 @@ export const cardStyles = css`
     font: inherit;
     text-align: start;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
   }
 
-  button.metric:hover {
-    border-color: color-mix(in srgb, var(--wolf-focus-color) 42%, transparent);
-    background: color-mix(in srgb, var(--wolf-panel-strong) 84%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    button.metric:hover {
+      border-color: color-mix(in srgb, var(--wolf-focus-color) 42%, transparent);
+      background: color-mix(in srgb, var(--wolf-panel-strong) 84%, transparent);
+    }
+  }
+
+  button.metric:active {
+    border-color: color-mix(in srgb, var(--wolf-focus-color) 55%, transparent);
+    background: color-mix(in srgb, var(--wolf-panel-strong) 92%, transparent);
+    transform: scale(0.98);
   }
 
   button.metric:focus-visible {
@@ -190,9 +209,19 @@ export const cardStyles = css`
     color: var(--wolf-secondary-text-color);
   }
 
-  .layout--wide .flow-diagram {
-    min-height: 360px;
-    max-height: min(82vh, 820px);
+  /*
+   * Keep the whole drawing on screen on desktops and tablets. Short touch
+   * screens, such as a phone in landscape, skip the cap: there the extra width
+   * doubles the drawing and the card simply scrolls.
+   */
+  @media (min-height: 600px), (pointer: fine) {
+    .flow-diagram {
+      max-height: min(76vh, 760px);
+    }
+
+    .layout--wide .flow-diagram {
+      max-height: min(82vh, 820px);
+    }
   }
 
   .diagram-bg {
@@ -350,6 +379,13 @@ export const cardStyles = css`
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* Visible strokes keep their screen width; the invisible hit band scales with
+     the drawing so it never grows wider than the parts that sit on the pipe. */
+  .pipe-base,
+  .pipe-energy,
+  .pipe-flow {
     vector-effect: non-scaling-stroke;
   }
 
@@ -396,6 +432,25 @@ export const cardStyles = css`
   .pipe-segment.is-clickable .pipe-hit {
     cursor: pointer;
     pointer-events: stroke;
+  }
+
+  /* Every pipe opens a temperature that also has its own reading. On touch
+     screens the pipes only caused mis-taps, so the readings take over. */
+  @media (pointer: coarse) {
+    .pipe-segment.is-clickable .pipe-hit {
+      pointer-events: none;
+    }
+  }
+
+  /* Decorative shapes without an action must not swallow clicks. */
+  .status-pill,
+  .component-panel,
+  .component-title,
+  .heat-exchanger,
+  .collector,
+  .tank-coil,
+  .flow-legend {
+    pointer-events: none;
   }
 
   .pipe-segment {
@@ -496,6 +551,12 @@ export const cardStyles = css`
 
   .diagram-component.is-clickable:focus-visible .focus-ring {
     stroke: var(--wolf-focus-color);
+  }
+
+  /* Brief confirmation of which part a touch was resolved to. */
+  .diagram-component.is-touch-hit .focus-ring {
+    stroke: color-mix(in srgb, var(--wolf-focus-color) 72%, transparent);
+    stroke-width: 3px;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1055,22 +1116,121 @@ export const cardStyles = css`
     }
   }
 
-  @media (max-width: 520px) {
+  /*
+   * Narrow cards (phones, narrow dashboard columns) show the drawing at well
+   * under half its size. Readings and labels get larger diagram fonts there,
+   * as far as the fixed layout leaves room.
+   */
+  @container wolf-card (max-width: 600px) {
+    .sensor-code {
+      font-size: 14px;
+    }
+
+    .micro-label {
+      font-size: 12.5px;
+    }
+
+    .sensor-value {
+      font-size: 24px;
+    }
+
+    .sensor-value--small {
+      font-size: 21px;
+    }
+
+    .sensor-target {
+      font-size: 15px;
+    }
+
+    /* The collector reading sits right beside the heating-supply pipe. */
+    .sensor-reading--tight .sensor-code {
+      font-size: 13px;
+    }
+
+    .sensor-reading--tight .sensor-value {
+      font-size: 17px;
+    }
+  }
+
+  /* Phone-sized cards drop the secondary codes of the "both" label mode. */
+  @container wolf-card (max-width: 420px) {
+    .label-code:not(.label-code--only) {
+      display: none;
+    }
+  }
+
+  @container wolf-card (max-width: 520px) {
     .card-header-row {
       padding: 14px 14px 0;
     }
 
     .flow-card-content {
-      padding: 6px 4px 10px;
+      padding: 6px 2px 10px;
     }
 
     .metrics-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
 
-    .flow-diagram {
-      min-height: 260px;
-    }
+  .touch-chooser {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--wolf-panel-stroke);
+    border-radius: 14px;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent);
+  }
+
+  .touch-chooser__title {
+    padding: 2px 6px 4px;
+    color: var(--wolf-secondary-text-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .touch-chooser__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--wolf-soft-stroke);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--wolf-panel-color) 72%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .touch-chooser__option:active {
+    background: var(--wolf-panel-strong);
+  }
+
+  .touch-chooser__option:focus-visible {
+    outline: 2px solid var(--wolf-focus-color);
+    outline-offset: 1px;
+  }
+
+  .touch-chooser__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .touch-chooser__value {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -58,7 +58,7 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, b = (e, t) => !l(e, t), te = {
+}, b = (e, t) => !l(e, t), x = {
 	attribute: !0,
 	type: String,
 	converter: y,
@@ -67,14 +67,14 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	hasChanged: b
 };
 Symbol.metadata ??= Symbol("metadata"), h.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var x = class extends HTMLElement {
+var S = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = te) {
+	static createProperty(e, t = x) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,7 +100,7 @@ var x = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? te;
+		return this.elementProperties.get(e) ?? x;
 	}
 	static _$Ei() {
 		if (this.hasOwnProperty(v("elementProperties"))) return;
@@ -251,10 +251,10 @@ var x = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[v("elementProperties")] = /* @__PURE__ */ new Map(), x[v("finalized")] = /* @__PURE__ */ new Map(), _?.({ ReactiveElement: x }), (h.reactiveElementVersions ??= []).push("2.1.2");
+S.elementStyles = [], S.shadowRootOptions = { mode: "open" }, S[v("elementProperties")] = /* @__PURE__ */ new Map(), S[v("finalized")] = /* @__PURE__ */ new Map(), _?.({ ReactiveElement: S }), (h.reactiveElementVersions ??= []).push("2.1.2");
 //#endregion
 //#region node_modules/lit-html/lit-html.js
-var ne = globalThis, re = (e) => e, S = ne.trustedTypes, ie = S ? S.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ae = "$lit$", C = `lit$${Math.random().toFixed(9).slice(2)}$`, oe = "?" + C, se = `<${oe}>`, w = document, T = () => w.createComment(""), E = (e) => e === null || typeof e != "object" && typeof e != "function", ce = Array.isArray, le = (e) => ce(e) || typeof e?.[Symbol.iterator] == "function", ue = "[ 	\n\f\r]", D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, de = /-->/g, fe = />/g, O = RegExp(`>|${ue}(?:([^\\s"'>=/]+)(${ue}*=${ue}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), pe = /'/g, me = /"/g, he = /^(?:script|style|textarea|title)$/i, ge = (e) => (t, ...n) => ({
+var te = globalThis, ne = (e) => e, re = te.trustedTypes, ie = re ? re.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ae = "$lit$", C = `lit$${Math.random().toFixed(9).slice(2)}$`, oe = "?" + C, se = `<${oe}>`, w = document, T = () => w.createComment(""), E = (e) => e === null || typeof e != "object" && typeof e != "function", ce = Array.isArray, le = (e) => ce(e) || typeof e?.[Symbol.iterator] == "function", ue = "[ 	\n\f\r]", D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, de = /-->/g, fe = />/g, O = RegExp(`>|${ue}(?:([^\\s"'>=/]+)(${ue}*=${ue}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), pe = /'/g, me = /"/g, he = /^(?:script|style|textarea|title)$/i, ge = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
@@ -299,7 +299,7 @@ var ye = (e, t) => {
 				if (he.test(i.tagName)) {
 					let e = i.textContent.split(C), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = S ? S.emptyScript : "";
+						i.textContent = re ? re.emptyScript : "";
 						for (let n = 0; n < t; n++) i.append(e[n], T()), N.nextNode(), c.push({
 							type: 2,
 							index: ++a
@@ -407,8 +407,8 @@ var xe = class {
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = re(e).nextSibling;
-			re(e).remove(), e = t;
+			let t = ne(e).nextSibling;
+			ne(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
@@ -472,8 +472,8 @@ var xe = class {
 	_$AI(e) {
 		P(this, e);
 	}
-}, Oe = ne.litHtmlPolyfillSupport;
-Oe?.(be, Se), (ne.litHtmlVersions ??= []).push("3.3.3");
+}, Oe = te.litHtmlPolyfillSupport;
+Oe?.(be, Se), (te.litHtmlVersions ??= []).push("3.3.3");
 var ke = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
@@ -481,7 +481,7 @@ var ke = (e, t, n) => {
 		r._$litPart$ = i = new Se(t.insertBefore(T(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, Ae = globalThis, F = class extends x {
+}, Ae = globalThis, F = class extends S {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -545,7 +545,7 @@ function Pe(e) {
 }
 //#endregion
 //#region node_modules/@lit/reactive-element/decorators/state.js
-function Fe(e) {
+function I(e) {
 	return Pe({
 		...e,
 		state: !0,
@@ -554,7 +554,7 @@ function Fe(e) {
 }
 //#endregion
 //#region src/types.ts
-var Ie = "custom:wolf-heat-pump-flow-card", Le = "wolf-heat-pump-flow-card", Re = /* @__PURE__ */ "outdoor_temperature.heat_pump_supply_temperature.heat_pump_return_temperature.system_temperature.flow_rate.system_pressure.dhw_temperature.dhw_target_temperature.heating_supply_temperature.heating_return_temperature.heating_target_temperature.heating_circuit_pump.primary_pump.compressor.fan.fan_speed.auxiliary_heater.defrost_active.fault.heating_active.dhw_active.operation_mode.three_way_valve.electrical_power.thermal_power.cop.cooling_active.heating_cooling_valve.compressor_modulation.compressor_frequency".split("."), ze = {
+var Fe = "custom:wolf-heat-pump-flow-card", Ie = "wolf-heat-pump-flow-card", Le = /* @__PURE__ */ "outdoor_temperature.heat_pump_supply_temperature.heat_pump_return_temperature.system_temperature.flow_rate.system_pressure.dhw_temperature.dhw_target_temperature.heating_supply_temperature.heating_return_temperature.heating_target_temperature.heating_circuit_pump.primary_pump.compressor.fan.fan_speed.auxiliary_heater.defrost_active.fault.heating_active.dhw_active.operation_mode.three_way_valve.electrical_power.thermal_power.cop.cooling_active.heating_cooling_valve.compressor_modulation.compressor_frequency".split("."), Re = {
 	de: {
 		"card.title": "WOLF-Wärmepumpe",
 		"component.heat_pump": "Wärmepumpe",
@@ -591,6 +591,7 @@ var Ie = "custom:wolf-heat-pump-flow-card", Le = "wolf-heat-pump-flow-card", Re 
 		"metric.thermal_power": "Thermische Leistung",
 		"metric.cop": "COP",
 		"metric.cop_calculated_hint": "Aus thermischer und elektrischer Leistung berechnet",
+		"touch.chooser_title": "Was möchtest du öffnen?",
 		"metric.operation_mode": "Betriebsart",
 		"mode.heating": "Heizen",
 		"mode.dhw": "Warmwasser",
@@ -685,6 +686,7 @@ var Ie = "custom:wolf-heat-pump-flow-card", Le = "wolf-heat-pump-flow-card", Re 
 		"metric.thermal_power": "Thermal power",
 		"metric.cop": "COP",
 		"metric.cop_calculated_hint": "Calculated from thermal and electrical power",
+		"touch.chooser_title": "Which one did you mean?",
 		"metric.operation_mode": "Operating mode",
 		"mode.heating": "Heating",
 		"mode.dhw": "Hot water",
@@ -744,18 +746,18 @@ var Ie = "custom:wolf-heat-pump-flow-card", Le = "wolf-heat-pump-flow-card", Re 
 		"editor.helper.pressure_limits": "Optional. Keep empty to disable this threshold; use critical low ≤ warning low ≤ warning high ≤ critical high."
 	}
 };
-function Be(e) {
+function ze(e) {
 	return e?.toLowerCase().startsWith("de") ? "de" : "en";
 }
-function I(e, t) {
-	return ze[Be(t)][e];
+function L(e, t) {
+	return Re[ze(t)][e];
 }
-function Ve() {
+function Be() {
 	return typeof document < "u" && document.documentElement.lang ? document.documentElement.lang : typeof navigator > "u" ? "en" : navigator.language;
 }
 //#endregion
 //#region src/config.ts
-var L = {
+var R = {
 	active: [
 		"on",
 		"running",
@@ -779,7 +781,7 @@ var L = {
 		"bereit_keine_ladung",
 		"deaktiviert"
 	]
-}, He = {
+}, Ve = {
 	heating: [
 		"heating",
 		"heat",
@@ -824,7 +826,7 @@ var L = {
 		"sperrzeit",
 		"bereit_keine_ladung"
 	]
-}, Ue = {
+}, He = {
 	heating: [
 		"heating",
 		"heat",
@@ -839,7 +841,7 @@ var L = {
 		"warmwasser",
 		"ww"
 	]
-}, We = {
+}, Ue = {
 	heating: [
 		"heating",
 		"heat",
@@ -853,8 +855,8 @@ var L = {
 		"kuehlen",
 		"kühlung"
 	]
-}, Ge = {
-	type: Ie,
+}, We = {
+	type: Fe,
 	title: "WOLF Wärmepumpe",
 	entities: {},
 	animations: !0,
@@ -864,13 +866,13 @@ var L = {
 	layout: "auto",
 	flow_rate_threshold: .1
 };
-function R(e) {
+function Ge(e) {
 	return typeof e == "number" && Number.isFinite(e) && e >= 0 ? e : void 0;
 }
 function Ke(e, t) {
 	return t.criticalLow !== void 0 && e <= t.criticalLow || t.criticalHigh !== void 0 && e >= t.criticalHigh ? "critical" : t.warningLow !== void 0 && e <= t.warningLow || t.warningHigh !== void 0 && e >= t.warningHigh ? "warning" : "normal";
 }
-function z(e, t) {
+function qe(e, t) {
 	let n = { ...e };
 	for (let r of Object.keys(e)) {
 		let e = t?.[r];
@@ -878,34 +880,34 @@ function z(e, t) {
 	}
 	return n;
 }
-function qe(e) {
+function Je(e) {
 	let t = {};
-	for (let n of Re) {
+	for (let n of Le) {
 		let r = e?.[n];
 		typeof r == "string" && r.trim().length > 0 && (t[n] = r.trim());
 	}
 	return t;
 }
-function Je(e) {
+function Ye(e) {
 	let t = {
 		...e.valve_mapping,
 		...e.three_way_valve_mapping
 	};
 	return {
-		binary: z(L, e.state_mapping),
-		operationMode: z(He, e.operation_mode_mapping),
-		threeWayValve: z(Ue, t),
-		heatingCoolingValve: z(We, e.heating_cooling_valve_mapping)
+		binary: qe(R, e.state_mapping),
+		operationMode: qe(Ve, e.operation_mode_mapping),
+		threeWayValve: qe(He, t),
+		heatingCoolingValve: qe(Ue, e.heating_cooling_valve_mapping)
 	};
 }
-function B(e) {
+function z(e) {
 	let t = e.flow_rate_threshold;
 	return {
-		type: Ie,
+		type: Fe,
 		...typeof e.title == "string" ? { title: e.title } : {},
 		...e.language === "de" || e.language === "en" ? { language: e.language } : {},
-		entities: qe(e.entities),
-		mappings: Je(e),
+		entities: Je(e.entities),
+		mappings: Ye(e),
 		label_mode: e.label_mode ?? "friendly",
 		layout: e.layout === "wide" ? "wide" : "auto",
 		animations: e.animations ?? !0,
@@ -913,23 +915,23 @@ function B(e) {
 		show_legend: e.show_legend ?? !0,
 		flow_rate_threshold: typeof t == "number" && Number.isFinite(t) && t >= 0 ? t : .1,
 		system_pressure_limits: {
-			criticalLow: R(e.system_pressure_critical_low),
-			warningLow: R(e.system_pressure_warning_low),
-			warningHigh: R(e.system_pressure_warning_high),
-			criticalHigh: R(e.system_pressure_critical_high)
+			criticalLow: Ge(e.system_pressure_critical_low),
+			warningLow: Ge(e.system_pressure_warning_low),
+			warningHigh: Ge(e.system_pressure_warning_high),
+			criticalHigh: Ge(e.system_pressure_critical_high)
 		}
 	};
 }
-function Ye(e = Ve()) {
+function Xe(e = Be()) {
 	return {
-		...Ge,
-		title: I("card.title", e),
+		...We,
+		title: L("card.title", e),
 		entities: {}
 	};
 }
 //#endregion
 //#region src/config-form.ts
-var Xe = {
+var Ze = {
 	outdoor_temperature: "temperatures",
 	heat_pump_supply_temperature: "temperatures",
 	heat_pump_return_temperature: "temperatures",
@@ -960,7 +962,7 @@ var Xe = {
 	heating_cooling_valve: "hydraulics",
 	compressor_modulation: "components",
 	compressor_frequency: "components"
-}, Ze = /* @__PURE__ */ new Set([
+}, Qe = /* @__PURE__ */ new Set([
 	"heating_circuit_pump",
 	"primary_pump",
 	"compressor",
@@ -974,7 +976,7 @@ var Xe = {
 	"operation_mode",
 	"three_way_valve",
 	"heating_cooling_valve"
-]), Qe = {
+]), $e = {
 	outdoor_temperature: "metric.outdoor_temperature",
 	heat_pump_supply_temperature: "metric.heat_pump_supply_temperature",
 	heat_pump_return_temperature: "metric.heat_pump_return_temperature",
@@ -1005,16 +1007,16 @@ var Xe = {
 	heating_cooling_valve: "component.heating_cooling_valve",
 	compressor_modulation: "metric.compressor_modulation",
 	compressor_frequency: "metric.compressor_frequency"
-}, $e = [
+}, et = [
 	"sensor",
 	"number",
 	"input_number"
-], et = [
+], tt = [
 	"system_pressure_critical_low",
 	"system_pressure_warning_low",
 	"system_pressure_warning_high",
 	"system_pressure_critical_high"
-], tt = (e) => et.includes(e), nt = (e) => ({
+], nt = (e) => tt.includes(e), rt = (e) => ({
 	name: e,
 	selector: { number: {
 		min: 0,
@@ -1023,25 +1025,25 @@ var Xe = {
 		mode: "box",
 		unit_of_measurement: "bar"
 	} }
-}), rt = [
+}), it = [
 	"sensor",
 	"binary_sensor",
 	"input_boolean"
-], it = (e) => Re.includes(e), at = (e) => ({
+], at = (e) => Le.includes(e), ot = (e) => ({
 	name: e,
 	selector: { entity: {
 		multiple: !1,
-		filter: { domain: Ze.has(e) ? rt : $e }
+		filter: { domain: Qe.has(e) ? it : et }
 	} }
-}), V = (e, t, n) => ({
+}), B = (e, t, n) => ({
 	type: "expandable",
 	name: e,
 	title: t,
 	icon: n,
 	flatten: !0,
-	schema: Re.filter((t) => Xe[t] === e).map(at)
+	schema: Le.filter((t) => Ze[t] === e).map(ot)
 });
-function ot(e) {
+function st(e) {
 	if (typeof e != "object" || !e || Array.isArray(e)) throw Error("The card configuration must be an object.");
 	let t = e, n = t.entities;
 	if (n !== void 0 && (typeof n != "object" || !n || Array.isArray(n))) throw Error("'entities' must be an object.");
@@ -1060,25 +1062,25 @@ function ot(e) {
 	if (r !== void 0 && typeof r != "number") throw Error("'flow_rate_threshold' must be a number.");
 	let i = t.language;
 	if (i !== void 0 && i !== "de" && i !== "en") throw Error("'language' must be either 'de' or 'en'.");
-	for (let e of et) {
+	for (let e of tt) {
 		let n = t[e];
 		if (n !== void 0 && (typeof n != "number" || !Number.isFinite(n) || n < 0)) throw Error(`'${e}' must be a non-negative number.`);
 	}
-	let a = et.map((e) => t[e]), o;
+	let a = tt.map((e) => t[e]), o;
 	for (let e of a) if (e !== void 0) {
 		if (o !== void 0 && o > e) throw Error("System-pressure limits must be ordered from critical low to critical high.");
 		o = e;
 	}
 }
-function st(e = Ve()) {
-	let t = (t) => I(t, e), n = [
+function ct(e = Be()) {
+	let t = (t) => L(t, e), n = [
 		{
 			name: "title",
 			selector: { text: {} }
 		},
 		{
 			name: "language",
-			default: Be(e),
+			default: ze(e),
 			selector: { select: {
 				mode: "dropdown",
 				options: [{
@@ -1097,11 +1099,11 @@ function st(e = Ve()) {
 			icon: "mdi:home-thermometer-outline",
 			expanded: !0,
 			schema: [
-				V("temperatures", t("editor.group.temperatures"), "mdi:thermometer-lines"),
-				V("hydraulics", t("editor.group.hydraulics"), "mdi:pipe-valve"),
-				V("components", t("editor.group.components"), "mdi:heat-pump-outline"),
-				V("status", t("editor.group.status"), "mdi:list-status"),
-				V("performance", t("editor.group.performance"), "mdi:chart-box-outline")
+				B("temperatures", t("editor.group.temperatures"), "mdi:thermometer-lines"),
+				B("hydraulics", t("editor.group.hydraulics"), "mdi:pipe-valve"),
+				B("components", t("editor.group.components"), "mdi:heat-pump-outline"),
+				B("status", t("editor.group.status"), "mdi:list-status"),
+				B("performance", t("editor.group.performance"), "mdi:chart-box-outline")
 			]
 		},
 		{
@@ -1110,7 +1112,7 @@ function st(e = Ve()) {
 			title: t("editor.pressure_limits"),
 			icon: "mdi:gauge",
 			flatten: !0,
-			schema: et.map(nt)
+			schema: tt.map(rt)
 		},
 		{
 			type: "expandable",
@@ -1203,20 +1205,20 @@ function st(e = Ve()) {
 	return {
 		schema: n,
 		computeLabel: (e) => {
-			if (it(e.name)) return t(Qe[e.name]);
+			if (at(e.name)) return t($e[e.name]);
 			let n = r[e.name];
 			return n === void 0 ? void 0 : t(n);
 		},
 		computeHelper: (e) => {
-			if (tt(e.name)) return t("editor.helper.pressure_limits");
-			if (it(e.name)) return t(Ze.has(e.name) ? "editor.helper.status" : "editor.helper.optional");
+			if (nt(e.name)) return t("editor.helper.pressure_limits");
+			if (at(e.name)) return t(Qe.has(e.name) ? "editor.helper.status" : "editor.helper.optional");
 		},
-		assertConfig: ot
+		assertConfig: st
 	};
 }
 //#endregion
 //#region src/flow-diagram.ts
-var ct = {
+var lt = {
 	title: "Hydraulikschema der WOLF Wärmepumpe",
 	description: "Animiertes Flussschema mit Außeneinheit, Hydraulikmodul, Warmwasserspeicher, Heizkreis und Sammler.",
 	outdoorUnit: "Außeneinheit",
@@ -1258,7 +1260,7 @@ var ct = {
 		cooling: "Kühlen aktiv",
 		idle: "Standby"
 	}
-}, lt = {
+}, ut = {
 	title: "WOLF heat pump hydraulic diagram",
 	description: "Animated flow diagram with outdoor unit, hydraulic module, hot-water tank, heating circuit and collector.",
 	outdoorUnit: "Outdoor unit",
@@ -1300,7 +1302,7 @@ var ct = {
 		cooling: "Cooling active",
 		idle: "Standby"
 	}
-}, ut = {
+}, dt = {
 	"hp-supply": "M 430 205 V 410",
 	"hp-return": "M 570 475 V 205",
 	"dhw-supply": "M 430 410 H 240",
@@ -1309,7 +1311,7 @@ var ct = {
 	"system-return": "M 720 620 H 570 V 475",
 	"heating-supply": "M 720 574 V 325",
 	"heating-return": "M 830 325 V 620 H 720"
-}, dt = "M 430 165 V 205", ft = "M 570 205 V 165", pt = "M 240 410 H 116 C 92 410 92 431 116 431 H 196 C 220 431 220 452 196 452 H 116 C 92 452 92 473 116 473 H 196 C 220 473 220 494 196 494 H 116 C 92 494 92 515 116 515 H 240", mt = {
+}, ft = "M 430 165 V 205", pt = "M 570 205 V 165", mt = "M 240 410 H 116 C 92 410 92 431 116 431 H 196 C 220 431 220 452 196 452 H 116 C 92 452 92 473 116 473 H 196 C 220 473 220 494 196 494 H 116 C 92 494 92 515 116 515 H 240", ht = {
 	"hp-supply": {
 		x: 430,
 		y: 228,
@@ -1350,7 +1352,7 @@ var ct = {
 		y: 438,
 		angle: 90
 	}
-}, ht = {
+}, gt = {
 	"hp-supply": "heatPumpSupplyTemperature",
 	"hp-return": "heatPumpReturnTemperature",
 	"dhw-supply": "heatPumpSupplyTemperature",
@@ -1359,7 +1361,7 @@ var ct = {
 	"system-return": "heatingReturnTemperature",
 	"heating-supply": "heatingSupplyTemperature",
 	"heating-return": "heatingReturnTemperature"
-}, gt = {
+}, _t = {
 	"hp-supply": "Wärmepumpen-Vorlauf",
 	"hp-return": "Wärmepumpen-Rücklauf",
 	"dhw-supply": "Warmwasser-Vorlauf",
@@ -1368,7 +1370,7 @@ var ct = {
 	"system-return": "System-Rücklauf",
 	"heating-supply": "Heizkreis-Vorlauf",
 	"heating-return": "Heizkreis-Rücklauf"
-}, _t = {
+}, vt = {
 	"hp-supply": "Heat pump supply",
 	"hp-return": "Heat pump return",
 	"dhw-supply": "Hot-water supply",
@@ -1378,13 +1380,13 @@ var ct = {
 	"heating-supply": "Heating supply",
 	"heating-return": "Heating return"
 };
-function H(...e) {
+function V(...e) {
 	return e.filter(Boolean).join(" ");
 }
-function vt(e, t, n) {
+function yt(e, t, n) {
 	return Math.min(n, Math.max(t, e));
 }
-function yt(e, t, n) {
+function bt(e, t, n) {
 	switch (n.labelMode ?? "friendly") {
 		case "technical": return e;
 		case "friendly": return t;
@@ -1392,7 +1394,7 @@ function yt(e, t, n) {
 		case "hidden": return "";
 	}
 }
-function bt(e, t, n, r, i) {
+function xt(e, t, n, r, i) {
 	let a = i.labelMode ?? "friendly";
 	return a === "hidden" ? M : a === "both" ? A`
       <text class="component-title" x=${e} y=${t}>
@@ -1407,7 +1409,7 @@ function bt(e, t, n, r, i) {
     </text>
   `;
 }
-function U(e, t, n, r, i, a = "micro-label", o = "start") {
+function H(e, t, n, r, i, a = "micro-label", o = "start") {
 	let s = i.labelMode ?? "friendly";
 	return s === "hidden" ? M : s === "both" ? A`
       <text class=${a} x=${e} y=${t - 6} text-anchor=${o}>
@@ -1422,8 +1424,8 @@ function U(e, t, n, r, i, a = "micro-label", o = "start") {
     </text>
   `;
 }
-function xt(e) {
-	let t = vt((e + 10) / 75, 0, 1), n = [
+function St(e) {
+	let t = yt((e + 10) / 75, 0, 1), n = [
 		55,
 		139,
 		230
@@ -1441,16 +1443,16 @@ function xt(e) {
 		highlight: `rgb(${o[0]} ${o[1]} ${o[2]})`
 	};
 }
-function St(e) {
-	return e?.toLowerCase().startsWith("de") === !1 ? lt : ct;
+function Ct(e) {
+	return e?.toLowerCase().startsWith("de") === !1 ? ut : lt;
 }
-function Ct(e, t) {
+function wt(e, t) {
 	return e.values[t]?.display?.trim() || "—";
 }
-function wt(e, t, n, r) {
+function Tt(e, t, n, r) {
 	return `${n}: ${e.values[t]?.display?.trim() || r.unavailable}`;
 }
-function W(e, t) {
+function U(e, t) {
 	return (n) => {
 		if (n instanceof KeyboardEvent) {
 			if (n.key !== "Enter" && n.key !== " ") return;
@@ -1459,28 +1461,28 @@ function W(e, t) {
 		e.onEntityClick?.(t);
 	};
 }
-function G(e, t) {
+function W(e, t) {
 	return !!(e.onEntityClick && e.isEntityClickable?.(t));
 }
-function K(e, t) {
+function Et(e, t) {
 	return e === void 0 ? t.unavailable : e ? t.active : t.inactive;
 }
-function Tt(e, t) {
+function Dt(e, t) {
 	return e.valvePosition === "heating" ? t.heatingPosition : e.valvePosition === "dhw" ? t.hotWaterPosition : t.unavailable;
 }
-function Et(e) {
+function Ot(e) {
 	let t = e.values.flowRate?.value;
-	return typeof t != "number" || !Number.isFinite(t) ? 2.2 : vt(2.9 - Math.abs(t) * .045, .8, 2.8);
+	return typeof t != "number" || !Number.isFinite(t) ? 2.2 : yt(2.9 - Math.abs(t) * .045, .8, 2.8);
 }
-function Dt(e) {
+function kt(e) {
 	let t = e.fanSpeed ?? e.values.fanSpeed?.value;
-	return typeof t != "number" || !Number.isFinite(t) ? 1.5 : vt(2.2 - t / 75, .45, 2.1);
+	return typeof t != "number" || !Number.isFinite(t) ? 1.5 : yt(2.2 - t / 75, .45, 2.1);
 }
-function Ot(e, t, n, r) {
-	let { state: i } = t, a = i.flow.segments[e], o = i.flow.visible && a.active, s = (n === ct ? gt : _t)[e], c = ht[e], l = o ? n.active : n.inactive, u = W(t, c), d = G(t, c), f = o && t.temperatureColoring && a.temperature !== void 0 && Number.isFinite(a.temperature) ? xt(a.temperature) : void 0, p = f ? `;--pipe-color:${f.color};--pipe-highlight:${f.highlight}` : "", m = ut[e], h = mt[e], g = h.angle + (a.direction === "reverse" ? 180 : 0);
+function At(e, t, n, r) {
+	let { state: i } = t, a = i.flow.segments[e], o = i.flow.visible && a.active, s = (n === lt ? _t : vt)[e], c = gt[e], l = o ? n.active : n.inactive, u = U(t, c), d = W(t, c), f = o && t.temperatureColoring && a.temperature !== void 0 && Number.isFinite(a.temperature) ? St(a.temperature) : void 0, p = f ? `;--pipe-color:${f.color};--pipe-highlight:${f.highlight}` : "", m = dt[e], h = ht[e], g = h.angle + (a.direction === "reverse" ? 180 : 0);
 	return A`
     <g
-      class=${H("pipe-segment", `pipe--${a.kind}`, `direction--${a.direction}`, o ? "is-active" : "is-muted", d && "is-clickable")}
+      class=${V("pipe-segment", `pipe--${a.kind}`, `direction--${a.direction}`, o ? "is-active" : "is-muted", d && "is-clickable")}
       data-segment=${e}
       style=${`--flow-duration:${r.toFixed(2)}s${p}`}
       role=${d ? "button" : M}
@@ -1503,72 +1505,75 @@ function Ot(e, t, n, r) {
     </g>
   `;
 }
-function q(e, t, n) {
-	let { x: r, y: i, code: a, label: o, key: s, small: c = !1 } = e, l = e.align ?? "start";
+function G(e, t, n) {
+	let { x: r, y: i, code: a, label: o, key: s, small: c = !1, tight: l = !1 } = e, u = e.align ?? "start";
 	if (!t.state.values[s]) return M;
-	let u = W(t, s), d = Ct(t.state, s), f = G(t, s), p = r + (l === "end" ? -15 : 15);
+	let d = U(t, s), f = wt(t.state, s), p = W(t, s), m = r + (u === "end" ? -15 : 15);
 	return A`
     <g
-      class=${H("diagram-component", f && "is-clickable")}
+      class=${V("diagram-component", "sensor-reading", l && "sensor-reading--tight", p && "is-clickable")}
       data-value-key=${s}
-      role=${f ? "button" : M}
-      tabindex=${f ? "0" : M}
-      aria-label=${wt(t.state, s, o, n)}
-      @click=${f ? u : M}
-      @keydown=${f ? u : M}
+      data-hit-key=${p ? s : M}
+      role=${p ? "button" : M}
+      tabindex=${p ? "0" : M}
+      aria-label=${Tt(t.state, s, o, n)}
+      @click=${p ? d : M}
+      @keydown=${p ? d : M}
     >
       <rect
         class="focus-ring"
-        x=${r - (l === "end" ? 104 : 12)}
-        y=${i - 32}
-        width="116"
-        height="64"
+        x=${r - (u === "end" ? 120 : 12)}
+        y=${i - 34}
+        width=${u === "end" ? 132 : 116}
+        height="52"
         rx="10"
       ></rect>
-      <circle class="sensor-dot" cx=${r} cy=${i - 10} r="10"></circle>
+      <circle class="sensor-dot hit-core" cx=${r} cy=${i - 10} r="10"></circle>
       <rect class="sensor-mercury" x=${r - 1.5} y=${i - 16} width="3" height="11" rx="1.5"></rect>
       <circle class="sensor-mercury" cx=${r} cy=${i - 7} r="3.3"></circle>
-      ${U(p, i - 14, a, o, t, "sensor-code", l)}
+      ${H(m, i - 14, a, o, t, "sensor-code", u)}
       <text
-        class=${H("sensor-value", c ? "sensor-value--small" : void 0)}
-        x=${p}
+        class=${V("sensor-value", c ? "sensor-value--small" : void 0)}
+        x=${m}
         y=${i + 9}
-        text-anchor=${l}
-      >${d}</text>
+        text-anchor=${u}
+      >${f}</text>
     </g>
   `;
 }
-function kt(e, t) {
+function jt(e, t) {
 	let n = e.state.values.dhwTargetTemperature;
 	if (!n) return M;
-	let r = W(e, "dhwTargetTemperature"), i = G(e, "dhwTargetTemperature");
+	let r = U(e, "dhwTargetTemperature"), i = W(e, "dhwTargetTemperature");
 	return A`
     <g
-      class=${H("diagram-component", "dhw-target", i && "is-clickable")}
+      class=${V("diagram-component", "dhw-target", i && "is-clickable")}
       data-value-key="dhwTargetTemperature"
+      data-hit-key=${i ? "dhwTargetTemperature" : M}
       role=${i ? "button" : M}
       tabindex=${i ? "0" : M}
       aria-label=${`${t.target}: ${n.display}`}
       @click=${i ? r : M}
       @keydown=${i ? r : M}
     >
-      <rect class="focus-ring" x="111" y="410" width="94" height="28" rx="8"></rect>
-      <text class="sensor-target" x="189" y="428" text-anchor="end">
+      <rect class="focus-ring" x="85" y="521" width="120" height="30" rx="10"></rect>
+      <text class="sensor-target" x="145" y="541" text-anchor="middle">
         <tspan class="sensor-target__label">${t.target}</tspan>
         <tspan class="sensor-target__value"> ${n.display}</tspan>
       </text>
     </g>
   `;
 }
-function At(e, t, n) {
-	let r = e.state.fanActive ?? (n ? !0 : void 0), i = r === !0, a = W(e, "fan"), o = G(e, "fan");
+function Mt(e, t, n) {
+	let r = e.state.fanActive ?? (n ? !0 : void 0), i = r === !0, a = U(e, "fan"), o = W(e, "fan");
 	return A`
     <g
-      class=${H("diagram-component", "fan", i && "is-on", r === void 0 && "is-unknown", o && "is-clickable")}
-      style=${`--fan-duration:${Dt(e.state).toFixed(2)}s`}
+      class=${V("diagram-component", "fan", i && "is-on", r === void 0 && "is-unknown", o && "is-clickable")}
+      style=${`--fan-duration:${kt(e.state).toFixed(2)}s`}
+      data-hit-key=${o ? "fan" : M}
       role=${o ? "button" : M}
       tabindex=${o ? "0" : M}
-      aria-label=${`${t.fan}: ${K(r, t)}`}
+      aria-label=${`${t.fan}: ${Et(r, t)}`}
       @click=${o ? a : M}
       @keydown=${o ? a : M}
     >
@@ -1581,18 +1586,19 @@ function At(e, t, n) {
         <path class="fan-blade" d="M 416 114 C 409 99 412 84 423 82 C 435 80 439 93 432 106 L 425 116 Z" transform="rotate(270 420 122)"></path>
       </g>
       <circle class="fan-hub" cx="420" cy="122" r="9"></circle>
-      ${U(420, 181, "FAN", t.fan, e, "micro-label", "middle")}
+      ${H(420, 181, "FAN", t.fan, e, "micro-label", "middle")}
     </g>
   `;
 }
-function jt(e, t) {
-	let n = e.state.compressorActive, r = n === !0, i = W(e, "compressor"), a = G(e, "compressor");
+function Nt(e, t) {
+	let n = e.state.compressorActive, r = n === !0, i = U(e, "compressor"), a = W(e, "compressor");
 	return A`
     <g
-      class=${H("diagram-component", "compressor", r && "is-on", n === void 0 && "is-unknown", a && "is-clickable")}
+      class=${V("diagram-component", "compressor", r && "is-on", n === void 0 && "is-unknown", a && "is-clickable")}
+      data-hit-key=${a ? "compressor" : M}
       role=${a ? "button" : M}
       tabindex=${a ? "0" : M}
-      aria-label=${`${t.compressor}: ${K(n, t)}`}
+      aria-label=${`${t.compressor}: ${Et(n, t)}`}
       @click=${a ? i : M}
       @keydown=${a ? i : M}
     >
@@ -1600,18 +1606,19 @@ function jt(e, t) {
       <rect class="compressor-body" x="574" y="91" width="42" height="68" rx="14"></rect>
       <path class="compressor-wave" d="M 584 132 C 590 112, 600 150, 607 117"></path>
       <path class="compressor-wave" d="M 583 104 H 607"></path>
-      ${U(595, 181, "COMP", t.compressor, e, "micro-label", "middle")}
+      ${H(595, 181, "COMP", t.compressor, e, "micro-label", "middle")}
     </g>
   `;
 }
-function Mt(e, t, n, r, i, a, o, s) {
-	let c = W(o, i), l = a === !0, u = G(o, i);
+function Pt(e, t, n, r, i, a, o, s) {
+	let c = U(o, i), l = a === !0, u = W(o, i);
 	return A`
     <g
-      class=${H("diagram-component", "pump", l && "is-on", a === void 0 && "is-unknown", u && "is-clickable")}
+      class=${V("diagram-component", "pump", l && "is-on", a === void 0 && "is-unknown", u && "is-clickable")}
+      data-hit-key=${u ? i : M}
       role=${u ? "button" : M}
       tabindex=${u ? "0" : M}
-      aria-label=${`${r}: ${K(a, s)}`}
+      aria-label=${`${r}: ${Et(a, s)}`}
       @click=${u ? c : M}
       @keydown=${u ? c : M}
     >
@@ -1625,36 +1632,38 @@ function Mt(e, t, n, r, i, a, o, s) {
         </g>
       </g>
       <circle class="pump-hub" cx=${e} cy=${t} r="4"></circle>
-      ${U(e + 27, t + 4, n, r, o)}
+      ${H(e + 27, t + 4, n, r, o)}
     </g>
   `;
 }
-function Nt(e, t) {
-	let n = e.state.auxiliaryHeaterActive, r = n === !0, i = W(e, "auxiliaryHeater"), a = G(e, "auxiliaryHeater");
+function Ft(e, t) {
+	let n = e.state.auxiliaryHeaterActive, r = n === !0, i = U(e, "auxiliaryHeater"), a = W(e, "auxiliaryHeater");
 	return A`
     <g
-      class=${H("diagram-component", "heater", r && "is-on", n === void 0 && "is-unknown", a && "is-clickable")}
+      class=${V("diagram-component", "heater", r && "is-on", n === void 0 && "is-unknown", a && "is-clickable")}
+      data-hit-key=${a ? "auxiliaryHeater" : M}
       role=${a ? "button" : M}
       tabindex=${a ? "0" : M}
-      aria-label=${`${t.heater}: ${K(n, t)}`}
+      aria-label=${`${t.heater}: ${Et(n, t)}`}
       @click=${a ? i : M}
       @keydown=${a ? i : M}
     >
-      <rect class="focus-ring" x="405" y="268" width="50" height="52" rx="9"></rect>
+      <rect class="focus-ring" x="405" y="266" width="50" height="50" rx="9"></rect>
       <rect class="heater-body" x="414" y="274" width="32" height="40" rx="7"></rect>
       <path class="heater-bolt" d="M 432 280 L 422 297 H 430 L 425 308 L 440 290 H 432 Z"></path>
-      ${U(454, 295, "DHK", t.heater, e)}
+      ${H(454, 295, "DHK", t.heater, e)}
     </g>
   `;
 }
-function Pt(e, t) {
-	let n = e.state.valvePosition, r = W(e, "diverterValve"), i = G(e, "diverterValve"), a = n === "dhw" ? "M 430 389 V 410 H 408" : n === "heating" ? "M 430 389 V 432" : void 0, o = n === "dhw" ? "translate(407 410) rotate(180)" : "translate(430 433) rotate(90)", s = e.state.flow.visible && (n === "dhw" ? e.state.flow.segments["dhw-supply"].active : n === "heating" && e.state.flow.segments["system-supply"].active);
+function It(e, t) {
+	let n = e.state.valvePosition, r = U(e, "diverterValve"), i = W(e, "diverterValve"), a = n === "dhw" ? "M 430 389 V 410 H 408" : n === "heating" ? "M 430 389 V 432" : void 0, o = n === "dhw" ? "translate(407 410) rotate(180)" : "translate(430 433) rotate(90)", s = e.state.flow.visible && (n === "dhw" ? e.state.flow.segments["dhw-supply"].active : n === "heating" && e.state.flow.segments["system-supply"].active);
 	return A`
     <g
-      class=${H("diagram-component", "valve", `valve--${n}`, n === "unknown" && "is-unknown", i && "is-clickable")}
+      class=${V("diagram-component", "valve", `valve--${n}`, n === "unknown" && "is-unknown", i && "is-clickable")}
+      data-hit-key=${i ? "diverterValve" : M}
       role=${i ? "button" : M}
       tabindex=${i ? "0" : M}
-      aria-label=${`${t.diverterValve}: ${Tt(e.state, t)}`}
+      aria-label=${`${t.diverterValve}: ${Dt(e.state, t)}`}
       @click=${i ? r : M}
       @keydown=${i ? r : M}
     >
@@ -1663,16 +1672,16 @@ function Pt(e, t) {
       <path class="valve-route-base" d="M 430 388 V 410 H 408 M 430 410 V 432"></path>
       ${a ? A`
             <path
-              class=${H("valve-route-selected", s && "is-flowing")}
+              class=${V("valve-route-selected", s && "is-flowing")}
               d=${a}
             ></path>
             <path
-              class=${H("valve-route-arrow", s && "is-flowing")}
+              class=${V("valve-route-arrow", s && "is-flowing")}
               d="M -5 -4 L 6 0 L -5 4 Z"
               transform=${o}
             ></path>
           ` : M}
-      ${U(456, 396, "3WUV", t.diverterValve, e)}
+      ${H(456, 396, "3WUV", t.diverterValve, e)}
       ${e.labelMode === "hidden" ? M : A`
             <text class="valve-port-label" x="395" y="400" text-anchor="end">WW</text>
             <text class="valve-port-label" x="442" y="443">HK</text>
@@ -1680,15 +1689,16 @@ function Pt(e, t) {
     </g>
   `;
 }
-function Ft(e, t) {
+function Lt(e, t) {
 	let n = e.state.values.systemPressure;
 	if (!n) return M;
-	let r = Ke(n.value, e.systemPressureLimits), i = W(e, "systemPressure"), a = G(e, "systemPressure"), o = t.pressureStatus[r];
+	let r = Ke(n.value, e.systemPressureLimits), i = U(e, "systemPressure"), a = W(e, "systemPressure"), o = t.pressureStatus[r];
 	return A`
     <g
-      class=${H("diagram-component", "pressure-reading", `pressure-reading--${r}`, a && "is-clickable")}
+      class=${V("diagram-component", "pressure-reading", `pressure-reading--${r}`, a && "is-clickable")}
       data-value-key="systemPressure"
       data-pressure-status=${r}
+      data-hit-key=${a ? "systemPressure" : M}
       role=${a ? "button" : M}
       tabindex=${a ? "0" : M}
       aria-label=${`${t.systemPressure}: ${n.display}; ${o}`}
@@ -1700,7 +1710,7 @@ function Ft(e, t) {
       <path class="pressure-gauge-arc" d="M 447 487 A 11 11 0 0 1 469 487"></path>
       <path class="pressure-gauge-needle" d="M 458 486 L 465 476"></path>
       <circle class="pressure-gauge-hub" cx="458" cy="486" r="2.7"></circle>
-      ${U(478, 480, "DHK", t.systemPressureShort, e)}
+      ${H(478, 480, "DHK", t.systemPressureShort, e)}
       <text class="sensor-value sensor-value--small" x="478" y="503">${n.display}</text>
       ${r === "normal" ? M : A`
               <circle class="pressure-alert-badge" cx="547" cy="469" r="8"></circle>
@@ -1709,62 +1719,67 @@ function Ft(e, t) {
     </g>
   `;
 }
-function It(e, t) {
-	let n = !!e.state.values.flowRate, r = n && G(e, "flowRate"), i = W(e, "flowRate");
+function Rt(e, t) {
+	let n = !!e.state.values.flowRate, r = n && W(e, "flowRate"), i = U(e, "flowRate");
 	return A`
     <g
-      class=${H("diagram-component", "flow-meter", r && "is-clickable")}
+      class=${V("diagram-component", "flow-meter", r && "is-clickable")}
+      data-hit-key=${r ? "flowRate" : M}
       role=${r ? "button" : M}
       tabindex=${r ? "0" : M}
-      aria-label=${n ? wt(e.state, "flowRate", t.flowRate, t) : t.flowRate}
+      aria-label=${n ? Tt(e.state, "flowRate", t.flowRate, t) : t.flowRate}
       @click=${r ? i : M}
       @keydown=${r ? i : M}
     >
-      <circle class="focus-ring" cx="430" cy="338" r="24"></circle>
+      <circle class="focus-ring" cx="430" cy="338" r="22"></circle>
       <circle class="junction" cx="430" cy="338" r="13"></circle>
       <path class="flow-meter__bars" d="M 430 327 V 349 M 424 330 V 346 M 436 330 V 346"></path>
-      ${U(450, 332, "DFL", t.flowRate, e)}
-      ${n ? A`<text class="sensor-value sensor-value--small" x="450" y="352">${Ct(e.state, "flowRate")}</text>` : M}
+      ${H(450, 332, "DFL", t.flowRate, e)}
+      ${n ? A`<text class="sensor-value sensor-value--small" x="450" y="352">${wt(e.state, "flowRate")}</text>` : M}
     </g>
   `;
 }
-function Lt(e, t, n) {
-	let r = e.state.flow.segments["dhw-supply"], i = e.state.flow.visible && r.active, a = W(e, "dhwTemperature"), o = G(e, "dhwTemperature");
+function zt(e, t, n) {
+	let r = e.state.flow.segments["dhw-supply"], i = e.state.flow.visible && r.active, a = U(e, "dhwTemperature"), o = W(e, "dhwTemperature");
 	return A`
     <g
-      class=${H("diagram-component", o && "is-clickable")}
+      class=${V("diagram-component", "tank", o && "is-clickable")}
+      data-hit-key=${o ? "dhwTemperature" : M}
+      data-hit-container=${o ? "" : M}
       role=${o ? "button" : M}
       tabindex=${o ? "0" : M}
-      aria-label=${wt(e.state, "dhwTemperature", t.hotWater, t)}
+      aria-label=${Tt(e.state, "dhwTemperature", t.hotWater, t)}
       @click=${o ? a : M}
       @keydown=${o ? a : M}
     >
       <rect class="focus-ring" x="43" y="307" width="205" height="251" rx="38"></rect>
       <rect class="tank-shell" x="51" y="315" width="189" height="235" rx="32"></rect>
       <path class="tank-water-line" d="M 70 376 Q 98 368 126 376 T 183 376 T 222 376"></path>
-      ${bt(73, 348, "WW", t.hotWater, e)}
+      ${xt(73, 348, "WW", t.hotWater, e)}
     </g>
     <g
-      class=${H("tank-coil", i && "is-active", r.direction === "reverse" && "direction--reverse")}
+      class=${V("tank-coil", i && "is-active", r.direction === "reverse" && "direction--reverse")}
       style=${`--flow-duration:${n.toFixed(2)}s`}
       aria-hidden="true"
     >
       <path
         class="tank-coil-base"
-        d=${pt}
+        d=${mt}
       ></path>
       <path
         class="tank-coil-flow"
-        d=${pt}
+        d=${mt}
       ></path>
     </g>
   `;
 }
-function Rt(e, t, n) {
-	let r = e.state.flow.segments["heating-supply"].active, i = e.state.flow.segments["heating-return"].active, a = e.state.flow.visible && r && i, o = e.state.flow.segments["heating-supply"].direction, s = W(e, "heatingSupplyTemperature"), c = G(e, "heatingSupplyTemperature"), l = "M 720 325 V 222 H 742 V 292 H 764 V 222 H 786 V 292 H 808 V 222 H 830 V 325";
+function Bt(e, t, n) {
+	let r = e.state.flow.segments["heating-supply"].active, i = e.state.flow.segments["heating-return"].active, a = e.state.flow.visible && r && i, o = e.state.flow.segments["heating-supply"].direction, s = U(e, "heatingSupplyTemperature"), c = W(e, "heatingSupplyTemperature"), l = "M 720 325 V 222 H 742 V 292 H 764 V 222 H 786 V 292 H 808 V 222 H 830 V 325";
 	return A`
     <g
-      class=${H("diagram-component", "emitter", a && "is-active", c && "is-clickable")}
+      class=${V("diagram-component", "emitter", a && "is-active", c && "is-clickable")}
+      data-hit-key=${c ? "heatingSupplyTemperature" : M}
+      data-hit-container=${c ? "" : M}
       role=${c ? "button" : M}
       tabindex=${c ? "0" : M}
       aria-label=${`${t.heatingCircuit}: ${a ? t.active : t.inactive}`}
@@ -1773,7 +1788,7 @@ function Rt(e, t, n) {
     >
       <rect class="focus-ring" x="682" y="157" width="186" height="176" rx="22"></rect>
       <rect class="component-panel" x="690" y="165" width="170" height="160" rx="18"></rect>
-      ${bt(710, 194, "HK", t.heatingCircuit, e)}
+      ${xt(710, 194, "HK", t.heatingCircuit, e)}
       ${[
 		0,
 		1,
@@ -1792,7 +1807,7 @@ function Rt(e, t, n) {
           ></rect>`)}
     </g>
     <g
-      class=${H("internal-flow", "pipe--supply", a && "is-active", o === "reverse" && "direction--reverse")}
+      class=${V("internal-flow", "pipe--supply", a && "is-active", o === "reverse" && "direction--reverse")}
       style=${`--flow-duration:${n.toFixed(2)}s`}
       aria-hidden="true"
     >
@@ -1801,7 +1816,7 @@ function Rt(e, t, n) {
     </g>
   `;
 }
-function zt(e) {
+function Vt(e) {
 	return e === "heating" ? A`
       <g class="status-pill__icon" aria-hidden="true">
         <path
@@ -1834,21 +1849,21 @@ function zt(e) {
     </g>
   `;
 }
-function Bt(e, t) {
+function Ht(e, t) {
 	let n = t.mode[e.mode] ?? e.rawMode ?? t.mode.idle, r = e.mode === "dhw" ? 280 : e.mode === "heating" || e.mode === "cooling" ? 220 : e.mode === "defrost" ? 200 : e.mode === "idle" ? 190 : 180;
 	return A`
     <g class="status-pill" data-mode=${e.mode} role="status" aria-label=${n}>
       <rect class="status-pill__surface" x="24" y="24" width=${r} height="44" rx="22"></rect>
-      <g transform="translate(50 46)">${zt(e.mode)}</g>
+      <g transform="translate(50 46)">${Vt(e.mode)}</g>
       <text class="status-pill__text" x="75" y="51">${n}</text>
     </g>
   `;
 }
-function Vt(e) {
-	let { state: t } = e, n = St(e.locale), r = Et(t), i = t.flow.segments["hp-supply"], a = t.flow.segments["hp-return"], o = t.flow.visible && i.active && a.active, s = t.compressorActive === !0 || t.compressorActive === void 0 && t.fanActive === void 0 && o, c = t.flow.visible && t.flow.segments["system-supply"].active;
+function Ut(e) {
+	let { state: t } = e, n = Ct(e.locale), r = Ot(t), i = t.flow.segments["hp-supply"], a = t.flow.segments["hp-return"], o = t.flow.visible && i.active && a.active, s = t.compressorActive === !0 || t.compressorActive === void 0 && t.fanActive === void 0 && o, c = t.flow.visible && t.flow.segments["system-supply"].active;
 	return A`
     <svg
-      class=${H("flow-diagram", `mode--${t.mode}`, e.animationsPaused && "animations-paused")}
+      class=${V("flow-diagram", `mode--${t.mode}`, e.animationsPaused && "animations-paused")}
       data-layout="wide"
       viewBox="0 0 930 720"
       preserveAspectRatio="xMidYMid meet"
@@ -1877,7 +1892,7 @@ function Vt(e) {
 
       <rect class="diagram-bg" width="930" height="720" rx="24"></rect>
       ${t.faultActive ? A`<rect class="fault-overlay" width="930" height="720" rx="24"></rect>` : M}
-      ${Bt(t, n)}
+      ${Ht(t, n)}
 
       <!-- Component surfaces form the quiet background; live pipes stay legible above them. -->
       <g aria-hidden="true">
@@ -1885,11 +1900,11 @@ function Vt(e) {
         <rect class="component-panel" x="370" y="236" width="240" height="280" rx="22"></rect>
       </g>
 
-      ${Lt(e, n, r)}
-      ${Rt(e, n, r)}
+      ${zt(e, n, r)}
+      ${Bt(e, n, r)}
 
       <!-- The collector sits behind both horizontal pipes so flow remains visible through it. -->
-      <g class=${H("collector", c && "is-active")} aria-label=${n.collector}>
+      <g class=${V("collector", c && "is-active")} aria-label=${n.collector}>
         <rect class="collector-body" x="616" y="546" width="48" height="102" rx="8"></rect>
         <path class="tank-water-line" d="M 622 596 H 658"></path>
       </g>
@@ -1904,13 +1919,84 @@ function Vt(e) {
 		"system-return",
 		"heating-supply",
 		"heating-return"
-	].map((t) => Ot(t, e, n, r))}
+	].map((t) => At(t, e, n, r))}
       </g>
+
+      <!--
+        Readings sit above the pipes so they stay legible, but below the small
+        hydraulic parts: where a reading's generous hit area meets a pump, the
+        valve or the flow meter, the smaller part wins the click.
+      -->
+      ${G({
+		x: 330,
+		y: 130,
+		code: "AT",
+		label: n.outdoorTemperature,
+		key: "outdoorTemperature",
+		align: "end",
+		small: !0
+	}, e, n)}
+      ${G({
+		x: 570,
+		y: 235,
+		code: "RL",
+		label: n.return,
+		key: "heatPumpReturnTemperature",
+		align: "start"
+	}, e, n)}
+      ${G({
+		x: 430,
+		y: 370,
+		code: "KF",
+		label: n.boilerTemperature,
+		key: "heatPumpSupplyTemperature",
+		align: "end",
+		small: !0
+	}, e, n)}
+      ${G({
+		x: 204,
+		y: 395,
+		code: "SF",
+		label: n.storage,
+		key: "dhwTemperature",
+		align: "end",
+		small: !0
+	}, e, n)}
+      ${jt(e, n)}
+      ${G({
+		x: 640,
+		y: 535,
+		code: "SAF",
+		label: n.collectorTemperature,
+		key: "systemTemperature",
+		align: "start",
+		small: !0,
+		tight: !0
+	}, e, n)}
+      ${Lt(e, n)}
+      ${G({
+		x: 720,
+		y: 380,
+		code: "HK-VL",
+		label: n.supply,
+		key: "heatingSupplyTemperature",
+		align: "end",
+		small: !0
+	}, e, n)}
+      ${G({
+		x: 830,
+		y: 380,
+		code: "HK-RL",
+		label: n.return,
+		key: "heatingReturnTemperature",
+		align: "start",
+		small: !0
+	}, e, n)}
 
       <!-- Outdoor unit -->
       <g class="outdoor-unit" aria-label=${n.outdoorUnit}>
-        ${bt(372, 65, "WP", n.outdoorUnit, e)}
-        ${At(e, n, s)}
+        ${xt(372, 65, "WP", n.outdoorUnit, e)}
+        ${Mt(e, n, s)}
         <g class="heat-exchanger" aria-hidden="true">
           <rect
             class="component-panel--inner"
@@ -1926,118 +2012,52 @@ function Vt(e) {
           <path class="heat-exchanger-fin heat-exchanger-fin--cold" d="M 481 145 H 552"></path>
         </g>
         <g
-          class=${H("outdoor-water", "pipe--supply", o && "is-active", i.direction === "reverse" && "direction--reverse")}
-          style=${`--flow-duration:${r.toFixed(2)}s`}
-          aria-hidden="true"
-        >
-          <path class="outdoor-water__base" d=${dt}></path>
-          <path class="outdoor-water__flow" d=${dt}></path>
-        </g>
-        <g
-          class=${H("outdoor-water", "pipe--return", o && "is-active", a.direction === "reverse" && "direction--reverse")}
+          class=${V("outdoor-water", "pipe--supply", o && "is-active", i.direction === "reverse" && "direction--reverse")}
           style=${`--flow-duration:${r.toFixed(2)}s`}
           aria-hidden="true"
         >
           <path class="outdoor-water__base" d=${ft}></path>
           <path class="outdoor-water__flow" d=${ft}></path>
         </g>
-        ${jt(e, n)}
+        <g
+          class=${V("outdoor-water", "pipe--return", o && "is-active", a.direction === "reverse" && "direction--reverse")}
+          style=${`--flow-duration:${r.toFixed(2)}s`}
+          aria-hidden="true"
+        >
+          <path class="outdoor-water__base" d=${pt}></path>
+          <path class="outdoor-water__flow" d=${pt}></path>
+        </g>
+        ${Nt(e, n)}
       </g>
 
       <!-- Hydraulic module -->
       <g aria-label=${n.hydraulicModule}>
-        ${bt(390, 263, "HM", n.hydraulicModule, e)}
-        ${Nt(e, n)}
+        ${xt(390, 263, "HM", n.hydraulicModule, e)}
+        ${Ft(e, n)}
+        ${Rt(e, n)}
         ${It(e, n)}
-        ${Pt(e, n)}
-        ${Mt(570, 430, "ZHP", n.primaryPump, "primaryPump", t.primaryPumpActive, e, n)}
+        ${Pt(570, 430, "ZHP", n.primaryPump, "primaryPump", t.primaryPumpActive, e, n)}
       </g>
 
-        ${Mt(720, 430, "HKP", n.heatingPump, "heatingCircuitPump", t.heatingCircuitPumpActive, e, n)}
-
-      <!-- Readings are rendered last and stay readable above animated paths. -->
-      ${q({
-		x: 330,
-		y: 130,
-		code: "AT",
-		label: n.outdoorTemperature,
-		key: "outdoorTemperature",
-		align: "end",
-		small: !0
-	}, e, n)}
-      ${q({
-		x: 570,
-		y: 235,
-		code: "RL",
-		label: n.return,
-		key: "heatPumpReturnTemperature",
-		align: "start"
-	}, e, n)}
-      ${q({
-		x: 430,
-		y: 370,
-		code: "KF",
-		label: n.boilerTemperature,
-		key: "heatPumpSupplyTemperature",
-		align: "end",
-		small: !0
-	}, e, n)}
-      ${q({
-		x: 204,
-		y: 395,
-		code: "SF",
-		label: n.storage,
-		key: "dhwTemperature",
-		align: "end",
-		small: !0
-	}, e, n)}
-      ${kt(e, n)}
-      ${q({
-		x: 640,
-		y: 535,
-		code: "SAF",
-		label: n.collectorTemperature,
-		key: "systemTemperature",
-		align: "start",
-		small: !0
-	}, e, n)}
-      ${Ft(e, n)}
-      ${q({
-		x: 720,
-		y: 380,
-		code: "HK-VL",
-		label: n.supply,
-		key: "heatingSupplyTemperature",
-		align: "end",
-		small: !0
-	}, e, n)}
-      ${q({
-		x: 830,
-		y: 380,
-		code: "HK-RL",
-		label: n.return,
-		key: "heatingReturnTemperature",
-		align: "start",
-		small: !0
-	}, e, n)}
+      ${Pt(720, 430, "HKP", n.heatingPump, "heatingCircuitPump", t.heatingCircuitPumpActive, e, n)}
 
       ${!e.showLegend || e.labelMode === "hidden" ? M : A`
               <g class="flow-legend" aria-hidden="true">
                 <line class="pipe-base" x1="620" y1="690" x2="642" y2="690" style="--pipe-color:var(--wolf-supply-color);opacity:.75"></line>
-                <text class="micro-label" x="658" y="694">${yt("VL", n.supply, e)}</text>
+                <text class="micro-label" x="658" y="694">${bt("VL", n.supply, e)}</text>
                 <line class="pipe-base" x1="792" y1="690" x2="814" y2="690" style="--pipe-color:var(--wolf-return-color);opacity:.75"></line>
-                <text class="micro-label" x="830" y="694">${yt("RL", n.return, e)}</text>
+                <text class="micro-label" x="830" y="694">${bt("RL", n.return, e)}</text>
               </g>
             `}
     </svg>
   `;
 }
-function Ht(e) {
-	return Vt(e);
+function Wt(e) {
+	return Ut(e);
 }
 //#endregion
 //#region src/state-resolver.ts
-var Ut = /* @__PURE__ */ new Set(["unknown", "unavailable"]), Wt = {
+var Gt = /* @__PURE__ */ new Set(["unknown", "unavailable"]), Kt = {
 	outdoorTemperature: "outdoor_temperature",
 	heatPumpSupplyTemperature: "heat_pump_supply_temperature",
 	heatPumpReturnTemperature: "heat_pump_return_temperature",
@@ -2056,26 +2076,26 @@ var Ut = /* @__PURE__ */ new Set(["unknown", "unavailable"]), Wt = {
 	compressorModulation: "compressor_modulation",
 	compressorFrequency: "compressor_frequency"
 };
-function Gt(e) {
+function qt(e) {
 	if (e == null) return;
 	let t = String(e).trim().toLocaleLowerCase("de-DE");
 	if (t) return t.replaceAll("ä", "ae").replaceAll("ö", "oe").replaceAll("ü", "ue").replaceAll("ß", "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
 }
-function Kt(e) {
-	let t = Gt(e);
-	return t === void 0 || Ut.has(t);
+function Jt(e) {
+	let t = qt(e);
+	return t === void 0 || Gt.has(t);
 }
-function qt(e, t) {
+function Yt(e, t) {
 	if (!t) return;
 	let n = e.states[t];
-	return n && !Kt(n.state) ? n : void 0;
+	return n && !Jt(n.state) ? n : void 0;
 }
-function Jt(e, t) {
-	let n = qt(e, t)?.state;
+function Xt(e, t) {
+	let n = Yt(e, t)?.state;
 	return typeof n == "string" ? n.trim() : void 0;
 }
-function Yt(e) {
-	if (Kt(e)) return;
+function Zt(e) {
+	if (Jt(e)) return;
 	if (typeof e == "number") return Number.isFinite(e) ? e : void 0;
 	if (typeof e != "string") return;
 	let t = e.trim(), n = /^[+-]?\d+,\d+(?:e[+-]?\d+)?$/i.test(t) ? t.replace(",", ".") : t;
@@ -2083,21 +2103,21 @@ function Yt(e) {
 	let r = Number(n);
 	return Number.isFinite(r) ? r : void 0;
 }
-function Xt(e, t) {
+function Qt(e, t) {
 	return /^[+-]?\d+(?:[.,]\d{1,2})?$/.test(e) ? e : String(Number(t.toFixed(2)));
 }
-function Zt(e, t, n, r, i) {
-	let a = n.state.trim(), o = Xt(a, r);
+function $t(e, t, n, r, i) {
+	let a = n.state.trim(), o = Qt(a, r);
 	if (typeof e.formatEntityState == "function") {
 		let r = typeof e.entities?.[t]?.display_precision == "number";
 		return e.formatEntityState(n, r ? a : o);
 	}
 	return i ? `${o} ${i}` : o;
 }
-function Qt(e, t) {
-	let n = qt(e, t);
+function en(e, t) {
+	let n = Yt(e, t);
 	if (!n || !t) return;
-	let r = Yt(n.state);
+	let r = Zt(n.state);
 	if (r === void 0) return;
 	let i = n.state.trim(), a = n.attributes.unit_of_measurement, o = typeof a == "string" && a.trim() ? a.trim() : void 0;
 	return {
@@ -2105,32 +2125,32 @@ function Qt(e, t) {
 		value: r,
 		rawState: i,
 		...o ? { unit: o } : {},
-		display: Zt(e, t, n, r, o)
+		display: $t(e, t, n, r, o)
 	};
 }
-function J(e, t) {
-	let n = Gt(e);
-	return n !== void 0 && t.some((e) => Gt(e) === n);
+function K(e, t) {
+	let n = qt(e);
+	return n !== void 0 && t.some((e) => qt(e) === n);
 }
-function Y(e, t = L) {
-	if (!Kt(e)) {
-		if (J(e, t.active)) return !0;
-		if (J(e, t.inactive)) return !1;
+function q(e, t = R) {
+	if (!Jt(e)) {
+		if (K(e, t.active)) return !0;
+		if (K(e, t.inactive)) return !1;
 	}
 }
-function $t(e, t = L) {
-	let n = Yt(e);
-	return n === void 0 ? Y(e, t) : n !== 0;
+function tn(e, t = R) {
+	let n = Zt(e);
+	return n === void 0 ? q(e, t) : n !== 0;
 }
-function en(e, t = L) {
-	return !J(e, [
+function nn(e, t = R) {
+	return !K(e, [
 		"vorspülen",
 		"vorspuelen",
 		"pre-flush",
 		"preflush"
-	]) && Y(e, t);
+	]) && q(e, t);
 }
-function tn(e, t) {
+function rn(e, t) {
 	return [
 		"fault",
 		"defrost",
@@ -2138,28 +2158,28 @@ function tn(e, t) {
 		"dhw",
 		"cooling",
 		"idle"
-	].find((n) => J(e, t[n]));
-}
-function nn(e, t) {
-	return J(e, t.dhw) ? "dhw" : J(e, t.heating) ? "heating" : "unknown";
-}
-function rn(e, t) {
-	return J(e, t.cooling) ? "cooling" : J(e, t.heating) ? "heating" : "unknown";
+	].find((n) => K(e, t[n]));
 }
 function an(e, t) {
-	let n = tn(e.operationMode, t.operationMode);
-	if ($t(e.fault, t.binary) === !0 || n === "fault") return "fault";
-	if (Y(e.defrostActive, t.binary) === !0 || n === "defrost") return "defrost";
+	return K(e, t.dhw) ? "dhw" : K(e, t.heating) ? "heating" : "unknown";
+}
+function on(e, t) {
+	return K(e, t.cooling) ? "cooling" : K(e, t.heating) ? "heating" : "unknown";
+}
+function sn(e, t) {
+	let n = rn(e.operationMode, t.operationMode);
+	if (tn(e.fault, t.binary) === !0 || n === "fault") return "fault";
+	if (q(e.defrostActive, t.binary) === !0 || n === "defrost") return "defrost";
 	if (n !== void 0) return n;
-	if (Y(e.dhwActive, t.binary) === !0) return "dhw";
-	if (Y(e.coolingActive, t.binary) === !0) return "cooling";
-	if (Y(e.heatingActive, t.binary) === !0) return "heating";
-	let r = nn(e.threeWayValve, t.threeWayValve);
+	if (q(e.dhwActive, t.binary) === !0) return "dhw";
+	if (q(e.coolingActive, t.binary) === !0) return "cooling";
+	if (q(e.heatingActive, t.binary) === !0) return "heating";
+	let r = an(e.threeWayValve, t.threeWayValve);
 	if (r === "dhw") return "dhw";
-	let i = rn(e.heatingCoolingValve, t.heatingCoolingValve);
+	let i = on(e.heatingCoolingValve, t.heatingCoolingValve);
 	return i === "cooling" ? "cooling" : r === "heating" || i === "heating" ? "heating" : "idle";
 }
-function X(e, t, n, r) {
+function J(e, t, n, r) {
 	return {
 		active: e,
 		direction: n ? "reverse" : "forward",
@@ -2167,7 +2187,7 @@ function X(e, t, n, r) {
 		...r === void 0 ? {} : { temperature: r }
 	};
 }
-function on(e) {
+function cn(e) {
 	let t = typeof e.flowRateThreshold == "number" && Number.isFinite(e.flowRateThreshold) && e.flowRateThreshold >= 0 ? e.flowRateThreshold : .1, n = typeof e.flowRate == "number" && Number.isFinite(e.flowRate) && Math.abs(e.flowRate) > t, r = n && e.flowRate < 0, i = [
 		"heating",
 		"dhw",
@@ -2176,45 +2196,45 @@ function on(e) {
 	].includes(e.mode), a = e.flowRate !== void 0 || e.primaryPumpActive !== void 0 || e.heatingCircuitPumpActive !== void 0, o = i && !a, s = n || e.primaryPumpActive === !0 || o, c = e.heatingCircuitPumpActive === !0 || e.heatingCircuitPumpActive === void 0 && (e.mode === "heating" || e.mode === "cooling") && s, l = e.mode === "dhw", u = e.mode === "heating" || e.mode === "cooling";
 	(e.mode === "defrost" || e.mode === "idle" || e.mode === "fault") && (e.valvePosition === "dhw" ? l = !0 : (e.valvePosition === "heating" || e.heatingCoolingValvePosition !== "unknown" || s) && (u = !0));
 	let d = s, f = s && l, p = s && u, m = e.temperatures ?? {}, h = {
-		"hp-supply": X(d, "supply", r, m.heatPumpSupply),
-		"hp-return": X(d, "return", r, m.heatPumpReturn),
-		"dhw-supply": X(f, "supply", r, m.heatPumpSupply),
-		"dhw-return": X(f, "return", r, m.heatPumpReturn),
-		"system-supply": X(p, "supply", r, m.systemSupply),
-		"system-return": X(p, "return", r, m.systemReturn),
-		"heating-supply": X(c, "supply", r, m.heatingSupply),
-		"heating-return": X(c, "return", r, m.heatingReturn)
+		"hp-supply": J(d, "supply", r, m.heatPumpSupply),
+		"hp-return": J(d, "return", r, m.heatPumpReturn),
+		"dhw-supply": J(f, "supply", r, m.heatPumpSupply),
+		"dhw-return": J(f, "return", r, m.heatPumpReturn),
+		"system-supply": J(p, "supply", r, m.systemSupply),
+		"system-return": J(p, "return", r, m.systemReturn),
+		"heating-supply": J(c, "supply", r, m.heatingSupply),
+		"heating-return": J(c, "return", r, m.heatingReturn)
 	};
 	return {
 		visible: Object.values(h).some(({ active: e }) => e),
 		segments: h
 	};
 }
-function Z(e, t, n) {
-	return Jt(e, t[n]);
+function Y(e, t, n) {
+	return Xt(e, t[n]);
 }
-function sn(e, t) {
-	let n = B(t), { entities: r, mappings: i } = n, a = Z(e, r, "operation_mode"), o = Z(e, r, "fault"), s = Z(e, r, "defrost_active"), c = Z(e, r, "three_way_valve"), l = Z(e, r, "heating_cooling_valve"), u = nn(c, i.threeWayValve), d = rn(l, i.heatingCoolingValve), f = tn(a, i.operationMode), p = $t(o, i.binary), m = Y(s, i.binary), h = an({
+function ln(e, t) {
+	let n = z(t), { entities: r, mappings: i } = n, a = Y(e, r, "operation_mode"), o = Y(e, r, "fault"), s = Y(e, r, "defrost_active"), c = Y(e, r, "three_way_valve"), l = Y(e, r, "heating_cooling_valve"), u = an(c, i.threeWayValve), d = on(l, i.heatingCoolingValve), f = rn(a, i.operationMode), p = tn(o, i.binary), m = q(s, i.binary), h = sn({
 		operationMode: a,
 		fault: o,
 		defrostActive: s,
-		heatingActive: Z(e, r, "heating_active"),
-		dhwActive: Z(e, r, "dhw_active"),
-		coolingActive: Z(e, r, "cooling_active"),
+		heatingActive: Y(e, r, "heating_active"),
+		dhwActive: Y(e, r, "dhw_active"),
+		coolingActive: Y(e, r, "cooling_active"),
 		threeWayValve: c,
 		heatingCoolingValve: l
 	}, i), g = {};
-	for (let [t, n] of Object.entries(Wt)) {
-		let i = Qt(e, r[n]);
+	for (let [t, n] of Object.entries(Kt)) {
+		let i = en(e, r[n]);
 		i !== void 0 && (g[t] = i);
 	}
-	let ee = en(Z(e, r, "compressor"), i.binary), _ = g.fanSpeed?.value, v = Y(Z(e, r, "fan"), i.binary) ?? (_ === void 0 ? void 0 : _ > 0), y = Y(Z(e, r, "auxiliary_heater"), i.binary), b = Y(Z(e, r, "heating_circuit_pump"), i.binary), te = Y(Z(e, r, "primary_pump"), i.binary), x = on({
+	let ee = nn(Y(e, r, "compressor"), i.binary), _ = g.fanSpeed?.value, v = q(Y(e, r, "fan"), i.binary) ?? (_ === void 0 ? void 0 : _ > 0), y = q(Y(e, r, "auxiliary_heater"), i.binary), b = q(Y(e, r, "heating_circuit_pump"), i.binary), x = q(Y(e, r, "primary_pump"), i.binary), S = cn({
 		mode: h,
 		valvePosition: u,
 		heatingCoolingValvePosition: d,
 		flowRate: g.flowRate?.value,
 		flowRateThreshold: n.flow_rate_threshold,
-		primaryPumpActive: te,
+		primaryPumpActive: x,
 		heatingCircuitPumpActive: b,
 		temperatures: {
 			heatPumpSupply: g.heatPumpSupplyTemperature?.value,
@@ -2236,15 +2256,15 @@ function sn(e, t) {
 		fanActive: v,
 		auxiliaryHeaterActive: y,
 		heatingCircuitPumpActive: b,
-		primaryPumpActive: te,
+		primaryPumpActive: x,
 		..._ === void 0 ? {} : { fanSpeed: _ },
 		values: g,
-		flow: x
+		flow: S
 	};
 }
 //#endregion
 //#region src/styles.ts
-var cn = o`
+var un = o`
   :host {
     --wolf-supply-color: var(--error-color, #ef4050);
     --wolf-supply-highlight: #ff8a94;
@@ -2286,6 +2306,13 @@ var cn = o`
   .card-shell {
     position: relative;
     min-width: 0;
+    /* Size rules follow the card's own width, not the screen: a card in a
+       narrow dashboard column on a desktop needs the same treatment as a phone. */
+    container: wolf-card / inline-size;
+    /* Inline-size containment ignores the content's width. Hosts that size the
+       card to its content (popups, inline-block wrappers) would otherwise
+       collapse it, so give it a sensible width to start from. */
+    contain-intrinsic-inline-size: 480px;
   }
 
   .card-header-row {
@@ -2317,6 +2344,7 @@ var cn = o`
     min-width: 0;
     overflow: hidden;
     border-radius: calc(var(--ha-card-border-radius, 12px) * 0.72);
+    -webkit-tap-highlight-color: transparent;
     background:
       radial-gradient(
         circle at 50% 21%,
@@ -2334,8 +2362,7 @@ var cn = o`
     display: block;
     width: 100%;
     height: auto;
-    min-height: 300px;
-    max-height: min(76vh, 760px);
+    aspect-ratio: 930 / 720;
     overflow: visible;
     color: var(--wolf-text-color);
     font-family: var(--ha-card-font-family, var(--paper-font-body1_-_font-family, sans-serif));
@@ -2364,11 +2391,23 @@ var cn = o`
     font: inherit;
     text-align: start;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
   }
 
-  button.metric:hover {
-    border-color: color-mix(in srgb, var(--wolf-focus-color) 42%, transparent);
-    background: color-mix(in srgb, var(--wolf-panel-strong) 84%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    button.metric:hover {
+      border-color: color-mix(in srgb, var(--wolf-focus-color) 42%, transparent);
+      background: color-mix(in srgb, var(--wolf-panel-strong) 84%, transparent);
+    }
+  }
+
+  button.metric:active {
+    border-color: color-mix(in srgb, var(--wolf-focus-color) 55%, transparent);
+    background: color-mix(in srgb, var(--wolf-panel-strong) 92%, transparent);
+    transform: scale(0.98);
   }
 
   button.metric:focus-visible {
@@ -2426,9 +2465,19 @@ var cn = o`
     color: var(--wolf-secondary-text-color);
   }
 
-  .layout--wide .flow-diagram {
-    min-height: 360px;
-    max-height: min(82vh, 820px);
+  /*
+   * Keep the whole drawing on screen on desktops and tablets. Short touch
+   * screens, such as a phone in landscape, skip the cap: there the extra width
+   * doubles the drawing and the card simply scrolls.
+   */
+  @media (min-height: 600px), (pointer: fine) {
+    .flow-diagram {
+      max-height: min(76vh, 760px);
+    }
+
+    .layout--wide .flow-diagram {
+      max-height: min(82vh, 820px);
+    }
   }
 
   .diagram-bg {
@@ -2586,6 +2635,13 @@ var cn = o`
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* Visible strokes keep their screen width; the invisible hit band scales with
+     the drawing so it never grows wider than the parts that sit on the pipe. */
+  .pipe-base,
+  .pipe-energy,
+  .pipe-flow {
     vector-effect: non-scaling-stroke;
   }
 
@@ -2632,6 +2688,25 @@ var cn = o`
   .pipe-segment.is-clickable .pipe-hit {
     cursor: pointer;
     pointer-events: stroke;
+  }
+
+  /* Every pipe opens a temperature that also has its own reading. On touch
+     screens the pipes only caused mis-taps, so the readings take over. */
+  @media (pointer: coarse) {
+    .pipe-segment.is-clickable .pipe-hit {
+      pointer-events: none;
+    }
+  }
+
+  /* Decorative shapes without an action must not swallow clicks. */
+  .status-pill,
+  .component-panel,
+  .component-title,
+  .heat-exchanger,
+  .collector,
+  .tank-coil,
+  .flow-legend {
+    pointer-events: none;
   }
 
   .pipe-segment {
@@ -2732,6 +2807,12 @@ var cn = o`
 
   .diagram-component.is-clickable:focus-visible .focus-ring {
     stroke: var(--wolf-focus-color);
+  }
+
+  /* Brief confirmation of which part a touch was resolved to. */
+  .diagram-component.is-touch-hit .focus-ring {
+    stroke: color-mix(in srgb, var(--wolf-focus-color) 72%, transparent);
+    stroke-width: 3px;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -3291,22 +3372,121 @@ var cn = o`
     }
   }
 
-  @media (max-width: 520px) {
+  /*
+   * Narrow cards (phones, narrow dashboard columns) show the drawing at well
+   * under half its size. Readings and labels get larger diagram fonts there,
+   * as far as the fixed layout leaves room.
+   */
+  @container wolf-card (max-width: 600px) {
+    .sensor-code {
+      font-size: 14px;
+    }
+
+    .micro-label {
+      font-size: 12.5px;
+    }
+
+    .sensor-value {
+      font-size: 24px;
+    }
+
+    .sensor-value--small {
+      font-size: 21px;
+    }
+
+    .sensor-target {
+      font-size: 15px;
+    }
+
+    /* The collector reading sits right beside the heating-supply pipe. */
+    .sensor-reading--tight .sensor-code {
+      font-size: 13px;
+    }
+
+    .sensor-reading--tight .sensor-value {
+      font-size: 17px;
+    }
+  }
+
+  /* Phone-sized cards drop the secondary codes of the "both" label mode. */
+  @container wolf-card (max-width: 420px) {
+    .label-code:not(.label-code--only) {
+      display: none;
+    }
+  }
+
+  @container wolf-card (max-width: 520px) {
     .card-header-row {
       padding: 14px 14px 0;
     }
 
     .flow-card-content {
-      padding: 6px 4px 10px;
+      padding: 6px 2px 10px;
     }
 
     .metrics-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
 
-    .flow-diagram {
-      min-height: 260px;
-    }
+  .touch-chooser {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--wolf-panel-stroke);
+    border-radius: 14px;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent);
+  }
+
+  .touch-chooser__title {
+    padding: 2px 6px 4px;
+    color: var(--wolf-secondary-text-color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .touch-chooser__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--wolf-soft-stroke);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--wolf-panel-color) 72%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .touch-chooser__option:active {
+    background: var(--wolf-panel-strong);
+  }
+
+  .touch-chooser__option:focus-visible {
+    outline: 2px solid var(--wolf-focus-color);
+    outline-offset: 1px;
+  }
+
+  .touch-chooser__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .touch-chooser__value {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -3332,10 +3512,140 @@ var cn = o`
       opacity: 0.5;
     }
   }
-`;
+`, dn = {
+	radiusPx: 22,
+	ambiguityPx: 6,
+	maxCandidates: 3
+};
+function fn(e, t) {
+	if (t.kind === "circle") return Math.max(0, Math.hypot(e.x - t.cx, e.y - t.cy) - t.r);
+	let n = Math.max(t.x - e.x, 0, e.x - (t.x + t.width)), r = Math.max(t.y - e.y, 0, e.y - (t.y + t.height));
+	return Math.hypot(n, r);
+}
+function pn(e) {
+	return e ? e.kind === "circle" ? Math.PI * e.r * e.r : e.width * e.height : Infinity;
+}
+function mn(e, t, n) {
+	return t.filter((e) => e.shapes.length > 0).map((t) => ({
+		target: t,
+		distancePx: Math.min(...t.shapes.map((t) => fn(e, t))) * n,
+		area: pn(t.shapes[0])
+	}));
+}
+function hn(e, t) {
+	return e.distancePx - t.distancePx || e.area - t.area;
+}
+function gn(e) {
+	let t = /* @__PURE__ */ new Set();
+	return e.filter(({ target: e }) => !t.has(e.key) && (t.add(e.key), !0));
+}
+function _n(e, t, n, r = dn) {
+	if (!Number.isFinite(n) || n <= 0) return { kind: "none" };
+	let i = mn(e, t, n).sort(hn).filter((e) => e.distancePx <= r.radiusPx), a = gn(i.filter((e) => !e.target.container));
+	if (a.length === 0) {
+		let e = i[0];
+		return e ? {
+			kind: "target",
+			target: e.target
+		} : { kind: "none" };
+	}
+	let [o, s] = a;
+	if (!o) return { kind: "none" };
+	let c = o.distancePx === 0 ? r.ambiguityPx / 2 : r.ambiguityPx;
+	return !s || s.distancePx - o.distancePx >= c ? {
+		kind: "target",
+		target: o.target
+	} : {
+		kind: "ambiguous",
+		candidates: a.slice(0, Math.max(2, r.maxCandidates)).map((e) => e.target)
+	};
+}
+function vn(e, t, n) {
+	let r = e.a * e.d - e.b * e.c;
+	if (!r) return {
+		x: NaN,
+		y: NaN
+	};
+	let i = t - e.e, a = n - e.f;
+	return {
+		x: (e.d * i - e.c * a) / r,
+		y: (e.a * a - e.b * i) / r
+	};
+}
+function yn(e) {
+	return Math.sqrt(Math.abs(e.a * e.d - e.b * e.c));
+}
+function X(e, t) {
+	return Number.parseFloat(e.getAttribute(t) ?? "");
+}
+function bn(e) {
+	if (e) {
+		if (e.localName === "circle") {
+			let t = {
+				kind: "circle",
+				cx: X(e, "cx"),
+				cy: X(e, "cy"),
+				r: X(e, "r")
+			};
+			return [
+				t.cx,
+				t.cy,
+				t.r
+			].every(Number.isFinite) ? t : void 0;
+		}
+		if (e.localName === "rect") {
+			let t = {
+				kind: "rect",
+				x: X(e, "x"),
+				y: X(e, "y"),
+				width: X(e, "width"),
+				height: X(e, "height")
+			};
+			return [
+				t.x,
+				t.y,
+				t.width,
+				t.height
+			].every(Number.isFinite) ? t : void 0;
+		}
+	}
+}
+function xn(e) {
+	let t = [];
+	for (let n of Array.from(e.querySelectorAll("text"))) {
+		let e = n;
+		if (typeof e.getBBox == "function") try {
+			let n = e.getBBox();
+			n.width > 0 && n.height > 0 && t.push({
+				kind: "rect",
+				x: n.x,
+				y: n.y,
+				width: n.width,
+				height: n.height
+			});
+		} catch {}
+	}
+	return t;
+}
+function Sn(e) {
+	let t = [];
+	for (let n of Array.from(e.querySelectorAll("[data-hit-key]"))) {
+		let e = n.getAttribute("data-hit-key");
+		if (!e) continue;
+		let r = xn(n), i = (r.length > 0 ? bn(n.querySelector(":scope > .hit-core")) : void 0) ?? bn(n.querySelector(":scope > .focus-ring")), a = [...i ? [i] : [], ...r];
+		a.length !== 0 && t.push({
+			key: e,
+			label: n.getAttribute("aria-label") ?? e,
+			container: n.hasAttribute("data-hit-container"),
+			shapes: a,
+			element: n
+		});
+	}
+	return t;
+}
 //#endregion
 //#region \0@oxc-project+runtime@0.142.0/helpers/esm/decorate.js
-function Q(e, t, n, r) {
+function Z(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
@@ -3343,11 +3653,11 @@ function Q(e, t, n, r) {
 }
 //#endregion
 //#region src/wolf-heat-pump-flow-card.ts
-var ln = /* @__PURE__ */ new Set([
+var Cn = /* @__PURE__ */ new Set([
 	"WOLF Wärmepumpe",
-	I("card.title", "de"),
-	I("card.title", "en")
-]), un = {
+	L("card.title", "de"),
+	L("card.title", "en")
+]), wn = {
 	outdoorTemperature: "outdoor_temperature",
 	heatPumpSupplyTemperature: "heat_pump_supply_temperature",
 	heatPumpReturnTemperature: "heat_pump_return_temperature",
@@ -3372,7 +3682,7 @@ var ln = /* @__PURE__ */ new Set([
 	primaryPump: "primary_pump",
 	heatingCircuitPump: "heating_circuit_pump",
 	diverterValve: "three_way_valve"
-}, dn = [
+}, Tn = [
 	{
 		valueKey: "electricalPower",
 		entityKey: "electrical_power",
@@ -3423,17 +3733,61 @@ var ln = /* @__PURE__ */ new Set([
 		entityKey: "outdoor_temperature",
 		label: "metric.outdoor_temperature"
 	}
-], $ = class extends F {
+], En = 1e3, Dn = 450, On = 40, kn = 48, An = 280, Q = 8, jn = 12;
+function Mn(e) {
+	let t = e.label.indexOf(": ");
+	if (t < 0) return {
+		key: e.key,
+		name: e.label
+	};
+	let n = e.label.slice(t + 2).split(";")[0]?.trim();
+	return {
+		key: e.key,
+		name: e.label.slice(0, t),
+		...n ? { value: n } : {}
+	};
+}
+function Nn(e, t, n) {
+	return Math.max(t, Math.min(n, e));
+}
+var $ = class extends F {
 	constructor(...e) {
-		super(...e), this.outsideViewport = !1, this.documentHidden = typeof document > "u" ? !1 : document.hidden, this.handleVisibilityChange = () => {
+		super(...e), this.outsideViewport = !1, this.documentHidden = typeof document > "u" ? !1 : document.hidden, this.chooserListenersActive = !1, this.suppressNextDiagramClick = !1, this.diagramPointerDown = {
+			capture: !0,
+			handleEvent: (e) => {
+				this.lastPointer = {
+					type: e.pointerType,
+					time: e.timeStamp
+				}, this.suppressNextDiagramClick = e === this.dismissPointer, this.dismissPointer = void 0;
+			}
+		}, this.diagramClick = {
+			capture: !0,
+			handleEvent: (e) => {
+				if (this.suppressNextDiagramClick) {
+					this.suppressNextDiagramClick = !1, e.preventDefault(), e.stopPropagation();
+					return;
+				}
+				this.handleDiagramClick(e);
+			}
+		}, this.handleOutsidePointer = (e) => {
+			let t = this.renderRoot.querySelector(".touch-chooser");
+			t && e.composedPath().includes(t) || (this.dismissPointer = e, this.touchChooser = void 0);
+		}, this.handleChooserKeydown = (e) => {
+			if (e.key !== "Escape" || !this.touchChooser) return;
+			let t = this.touchChooser.returnFocus;
+			this.touchChooser = void 0, (t instanceof HTMLElement || t instanceof SVGElement) && t.focus({ preventScroll: !0 });
+		}, this.handleChooserFocusOut = (e) => {
+			let t = e.relatedTarget, n = e.currentTarget;
+			!(t instanceof Node) || !(n instanceof Node) || n.contains(t) || (this.touchChooser = void 0);
+		}, this.handleVisibilityChange = () => {
 			this.documentHidden = document.hidden;
 		}, this.handleStatesContext = (e, t) => {
 			t && t !== this.contextUnsubscribe && (this.contextUnsubscribe?.(), this.contextUnsubscribe = t), this.contextStates = e;
 		}, this.moreInfoForKey = (e) => {
 			if (!this.config) return;
-			let t = un[e];
+			let t = wn[e];
 			if (!t) return;
-			let n = B(this.config).entities[t];
+			let n = z(this.config).entities[t];
 			n && this.dispatchEvent(new CustomEvent("hass-more-info", {
 				bubbles: !0,
 				composed: !0,
@@ -3441,27 +3795,27 @@ var ln = /* @__PURE__ */ new Set([
 			}));
 		}, this.isEntityClickable = (e) => {
 			if (!this.config) return !1;
-			let t = un[e];
-			return t !== void 0 && !!B(this.config).entities[t];
+			let t = wn[e];
+			return t !== void 0 && !!z(this.config).entities[t];
 		};
 	}
 	static {
-		this.styles = cn;
+		this.styles = un;
 	}
 	static getConfigForm() {
-		return st();
+		return ct();
 	}
 	static getStubConfig() {
-		let { type: e, ...t } = Ye();
+		let { type: e, ...t } = Xe();
 		if (e !== "custom:wolf-heat-pump-flow-card") throw Error("Invalid built-in card preset.");
 		return t;
 	}
 	setConfig(e) {
 		if (!e || typeof e != "object") throw Error("Invalid WOLF Heat Pump Flow Card configuration.");
-		if (e.type !== void 0 && e.type !== "custom:wolf-heat-pump-flow-card") throw Error(`Card type must be ${Ie}.`);
-		this.config = {
+		if (e.type !== void 0 && e.type !== "custom:wolf-heat-pump-flow-card") throw Error(`Card type must be ${Fe}.`);
+		this.touchChooser = void 0, this.config = {
 			...e,
-			type: Ie,
+			type: Fe,
 			entities: { ...e.entities },
 			state_mapping: e.state_mapping ? {
 				active: e.state_mapping.active ? [...e.state_mapping.active] : void 0,
@@ -3493,21 +3847,98 @@ var ln = /* @__PURE__ */ new Set([
 			this.outsideViewport = e ? !e.isIntersecting : !1;
 		}, { rootMargin: "80px" }), this.visibilityObserver.observe(this));
 	}
+	updated(e) {
+		e.has("touchChooser") && (this.syncChooserListeners(!!this.touchChooser), this.touchChooser && !e.get("touchChooser") && this.renderRoot.querySelector(".touch-chooser__option")?.focus({ preventScroll: !0 }));
+	}
 	disconnectedCallback() {
-		document.removeEventListener("visibilitychange", this.handleVisibilityChange), this.visibilityObserver?.disconnect(), this.visibilityObserver = void 0, this.contextUnsubscribe?.(), this.contextUnsubscribe = void 0, super.disconnectedCallback();
+		this.syncChooserListeners(!1), this.touchChooser = void 0, this.dismissPointer = void 0, this.suppressNextDiagramClick = !1, this.clearTouchHit(), document.removeEventListener("visibilitychange", this.handleVisibilityChange), this.visibilityObserver?.disconnect(), this.visibilityObserver = void 0, this.contextUnsubscribe?.(), this.contextUnsubscribe = void 0, super.disconnectedCallback();
 	}
 	shouldUpdate(e) {
 		return !(e.has("hass") && !this.config);
 	}
 	get language() {
 		let e = this.config?.language;
-		return e === "de" || e === "en" ? e : Be(this.hass?.locale?.language ?? this.hass?.language ?? (typeof navigator > "u" ? "de" : navigator.language));
+		return e === "de" || e === "en" ? e : ze(this.hass?.locale?.language ?? this.hass?.language ?? (typeof navigator > "u" ? "de" : navigator.language));
 	}
 	localizedTitle(e) {
-		return e && ln.has(e) ? I("card.title", this.language) : e;
+		return e && Cn.has(e) ? L("card.title", this.language) : e;
+	}
+	syncChooserListeners(e) {
+		e !== this.chooserListenersActive && (this.chooserListenersActive = e, e ? (document.addEventListener("pointerdown", this.handleOutsidePointer, !0), document.addEventListener("keydown", this.handleChooserKeydown)) : (document.removeEventListener("pointerdown", this.handleOutsidePointer, !0), document.removeEventListener("keydown", this.handleChooserKeydown)));
+	}
+	isTouchClick(e) {
+		let t = e.pointerType;
+		if (t !== void 0) return t === "touch";
+		let n = this.lastPointer;
+		return n?.type === "touch" && e.timeStamp - n.time < En;
+	}
+	handleDiagramClick(e) {
+		if (!this.isTouchClick(e)) return;
+		let t = this.renderRoot.querySelector("svg.flow-diagram"), n = t && typeof t.getScreenCTM == "function" ? t.getScreenCTM() : null;
+		if (!t || !n) return;
+		let r = _n(vn(n, e.clientX, e.clientY), Sn(t), yn(n));
+		if (r.kind === "none") {
+			this.touchChooser = void 0;
+			return;
+		}
+		e.preventDefault(), e.stopPropagation(), r.kind === "target" ? (this.touchChooser = void 0, this.flashTouchHit(r.target.element), this.moreInfoForKey(r.target.key)) : this.openTouchChooser(e, r.candidates);
+	}
+	flashTouchHit(e) {
+		this.clearTouchHit(), e.classList.add("is-touch-hit"), this.touchHitTimer = setTimeout(() => {
+			e.classList.remove("is-touch-hit"), this.touchHitTimer = void 0;
+		}, Dn);
+	}
+	clearTouchHit() {
+		this.touchHitTimer !== void 0 && clearTimeout(this.touchHitTimer), this.touchHitTimer = void 0;
+		for (let e of Array.from(this.renderRoot.querySelectorAll(".is-touch-hit"))) e.classList.remove("is-touch-hit");
+	}
+	openTouchChooser(e, t) {
+		let n = this.renderRoot.querySelector(".card-shell");
+		if (!n) return;
+		let r = n.getBoundingClientRect(), i = e.clientX - r.left, a = e.clientY - r.top, o = Math.max(0, Math.min(An, r.width - 16)), s = Nn(i - o / 2, Q, Math.max(Q, r.width - o - Q)), c = On + t.length * kn, l = Math.max(0, r.height - 16), u;
+		u = r.height - a - jn >= c ? { top: a + jn } : a - jn >= c ? { bottom: r.height - a + jn } : l >= c ? { top: Nn(a - c / 2, Q, r.height - c - Q) } : {
+			top: Q,
+			maxHeight: l
+		}, this.touchChooser = {
+			left: s,
+			width: o,
+			...u,
+			entries: t.map(Mn),
+			...t[0] ? { returnFocus: t[0].element } : {}
+		};
+	}
+	chooseTouchEntry(e) {
+		this.touchChooser = void 0, this.moreInfoForKey(e);
+	}
+	renderTouchChooser() {
+		let e = this.touchChooser;
+		if (!e) return M;
+		let t = L("touch.chooser_title", this.language), n = e.top === void 0 ? `bottom:${e.bottom ?? 0}px;` : `top:${e.top}px;`, r = e.maxHeight === void 0 ? "" : `max-height:${e.maxHeight}px;overflow-y:auto;`;
+		return k`
+      <div
+        class="touch-chooser"
+        role="dialog"
+        aria-label=${t}
+        style=${`left:${e.left}px;width:${e.width}px;${n}${r}`}
+        @focusout=${this.handleChooserFocusOut}
+      >
+        <div class="touch-chooser__title">${t}</div>
+        ${e.entries.map((e) => k`
+            <button
+              class="touch-chooser__option"
+              type="button"
+              data-choice-key=${e.key}
+              @click=${() => this.chooseTouchEntry(e.key)}
+            >
+              <span class="touch-chooser__name">${e.name}</span>
+              ${e.value ? k`<span class="touch-chooser__value">${e.value}</span>` : M}
+            </button>
+          `)}
+      </div>
+    `;
 	}
 	modeLabel(e) {
-		return I(`mode.${e.mode}`, this.language);
+		return L(`mode.${e.mode}`, this.language);
 	}
 	powerInKw(e) {
 		if (!e || !Number.isFinite(e.value)) return;
@@ -3525,7 +3956,7 @@ var ln = /* @__PURE__ */ new Set([
 		return Number.isFinite(r) && r >= 0 && r <= 20 ? r.toFixed(2) : void 0;
 	}
 	renderMetric(e, t, n, r, i) {
-		let a = this.config ? B(this.config).entities[n] : void 0, o = k`
+		let a = this.config ? z(this.config).entities[n] : void 0, o = k`
       <div class="metric-label">${e}</div>
       <div class="metric-value">${t}</div>
     `;
@@ -3534,7 +3965,7 @@ var ln = /* @__PURE__ */ new Set([
             class=${`metric${i ? ` metric--${i}` : ""}`}
             type="button"
             title=${r ?? `${e}: ${t}`}
-            @click=${() => this.moreInfoForKey(Object.entries(un).find(([, e]) => e === n)?.[0] ?? "")}
+            @click=${() => this.moreInfoForKey(Object.entries(wn).find(([, e]) => e === n)?.[0] ?? "")}
           >
             ${o}
           </button>
@@ -3547,29 +3978,29 @@ var ln = /* @__PURE__ */ new Set([
 	}
 	renderMetrics(e) {
 		if (!this.config) return M;
-		let t = B(this.config), n = [];
-		t.entities.operation_mode && e.rawMode && n.push(this.renderMetric(I("metric.operation_mode", this.language), this.modeLabel(e), "operation_mode", e.rawMode));
-		for (let r of dn) {
+		let t = z(this.config), n = [];
+		t.entities.operation_mode && e.rawMode && n.push(this.renderMetric(L("metric.operation_mode", this.language), this.modeLabel(e), "operation_mode", e.rawMode));
+		for (let r of Tn) {
 			if (!t.entities[r.entityKey]) continue;
 			let i = e.values[r.valueKey];
 			if (!i) continue;
 			let a = r.entityKey === "system_pressure" ? Ke(i.value, t.system_pressure_limits) : void 0;
-			n.push(this.renderMetric(I(r.label, this.language), i.display, r.entityKey, void 0, a));
+			n.push(this.renderMetric(L(r.label, this.language), i.display, r.entityKey, void 0, a));
 		}
 		let r = this.derivedCop(e);
-		return !t.entities.cop && r && n.splice(Math.min(3, n.length), 0, this.renderMetric(`${I("metric.cop", this.language)}*`, r, "thermal_power", I("metric.cop_calculated_hint", this.language))), n.length ? k`<div class="metrics-grid">${n}</div>` : M;
+		return !t.entities.cop && r && n.splice(Math.min(3, n.length), 0, this.renderMetric(`${L("metric.cop", this.language)}*`, r, "thermal_power", L("metric.cop_calculated_hint", this.language))), n.length ? k`<div class="metrics-grid">${n}</div>` : M;
 	}
 	render() {
 		let e = this.hass ?? (this.contextStates ? { states: this.contextStates } : void 0);
 		if (!this.config || !e) return k`<ha-card
         ><div class="configuration-hint">WOLF Heat Pump Flow Card</div></ha-card
       >`;
-		let t = B(this.config), n = this.localizedTitle(t.title), r = sn(e, this.config), i = !t.animations || this.outsideViewport || this.documentHidden;
+		let t = z(this.config), n = this.localizedTitle(t.title), r = ln(e, this.config), i = !t.animations || this.outsideViewport || this.documentHidden;
 		return k`
       <ha-card>
         <article
           class=${`card-shell layout--${t.layout}`}
-          aria-label=${n ?? I("card.title", this.language)}
+          aria-label=${n ?? L("card.title", this.language)}
         >
           ${n ? k`
                   <header class="card-header-row">
@@ -3577,8 +4008,12 @@ var ln = /* @__PURE__ */ new Set([
                   </header>
                 ` : M}
           <div class="flow-card-content">
-            <div class="flow-diagram-frame">
-              ${Ht({
+            <div
+              class="flow-diagram-frame"
+              @pointerdown=${this.diagramPointerDown}
+              @click=${this.diagramClick}
+            >
+              ${Wt({
 			state: r,
 			locale: this.language,
 			onEntityClick: this.moreInfoForKey,
@@ -3592,13 +4027,14 @@ var ln = /* @__PURE__ */ new Set([
             </div>
             ${this.renderMetrics(r)}
           </div>
+          ${this.renderTouchChooser()}
         </article>
       </ha-card>
     `;
 	}
 };
-Q([Pe({ attribute: !1 })], $.prototype, "hass", void 0), Q([Fe()], $.prototype, "config", void 0), Q([Fe()], $.prototype, "outsideViewport", void 0), Q([Fe()], $.prototype, "documentHidden", void 0), Q([Fe()], $.prototype, "contextStates", void 0), customElements.get("wolf-heat-pump-flow-card") || customElements.define(Le, $), window.customCards = window.customCards ?? [], window.customCards.some(({ type: e }) => e === "wolf-heat-pump-flow-card") || window.customCards.push({
-	type: Le,
+Z([Pe({ attribute: !1 })], $.prototype, "hass", void 0), Z([I()], $.prototype, "config", void 0), Z([I()], $.prototype, "outsideViewport", void 0), Z([I()], $.prototype, "documentHidden", void 0), Z([I()], $.prototype, "contextStates", void 0), Z([I()], $.prototype, "touchChooser", void 0), customElements.get("wolf-heat-pump-flow-card") || customElements.define(Ie, $), window.customCards = window.customCards ?? [], window.customCards.some(({ type: e }) => e === "wolf-heat-pump-flow-card") || window.customCards.push({
+	type: Ie,
 	name: "WOLF Heat Pump Flow Card",
 	description: "Animated WOLF heat-pump hydraulic flow visualization.",
 	preview: !0
